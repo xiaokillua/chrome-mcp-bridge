@@ -1,0 +1,32 @@
+{
+  "name": "@chrome-mcp-bridge/gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24 <27" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "start": "node dist/main.js",
+    "setup": "tsx src/setup.ts"
+  },
+  "dependencies": {
+    "@chrome-mcp-bridge/core": "workspace:*",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@modelcontextprotocol/node": "2.1.2",
+    "better-sqlite3": "13.2.0",
+    "express": "^5.1.0",
+    "oidc-provider": "9.16.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/oidc-provider": "^9.0.0",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

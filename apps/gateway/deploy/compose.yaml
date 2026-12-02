@@ -1,0 +1,39 @@
+services:
+  gateway:
+    build:
+      context: ../../..
+      dockerfile: apps/gateway/deploy/Dockerfile
+    restart: unless-stopped
+    user: "${GATEWAY_UID:-1000}:${GATEWAY_GID:-1000}"
+    environment:
+      GATEWAY_CONFIG: /data/config.json
+      GATEWAY_DATABASE: /data/gateway.sqlite
+      GATEWAY_PUBLIC_ORIGIN: "https://${GATEWAY_DOMAIN:?Set GATEWAY_DOMAIN}"
+      CHATGPT_REDIRECT_URIS: "${CHATGPT_REDIRECT_URIS:?Set exact ChatGPT OAuth redirect URLs}"
+      CLAUDE_REDIRECT_URIS: "${CLAUDE_REDIRECT_URIS:-https://claude.ai/api/mcp/auth_callback}"
+    volumes:
+      - "${GATEWAY_DATA_DIR:?Set an absolute data directory outside the repository}:/data"
+    expose:
+      - "8080"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    depends_on:
+      gateway:
+        condition: service_healthy
+    environment:
+      GATEWAY_DOMAIN: "${GATEWAY_DOMAIN:?Set GATEWAY_DOMAIN}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  caddy_data:
+  caddy_config:

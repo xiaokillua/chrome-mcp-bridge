@@ -1,0 +1,88 @@
+# Chrome MCP Bridge
+
+[English README](README.md) · [下载 v0.1.0 预览版](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [中文安装指南](docs/INSTALL.zh-CN.md) · [英文自托管指南](apps/gateway/README.md)
+
+让支持 MCP 的 AI 使用你指定的 Chrome 标签页。可以复用已有登录状态读取网页、填写普通表单、截图，也可以查看自己应用的控制台、请求状态和性能指标。
+
+每个 AI 会话有自己的标签页。它们仍共享同一个 Chrome 配置文件的登录状态。
+
+## 本机安装
+
+使用 Chrome 125 或以上版本和 Node.js 24 LTS。安装 CLI 后运行 `chrome-mcp-bridge setup`，在 Chrome 加载解压后的扩展，然后粘贴配对信息。完整步骤见[中文安装指南](docs/INSTALL.zh-CN.md)。
+
+升级预览版时，安装配套的 CLI 安装包，更新原目录中的扩展文件，在 `chrome://extensions` 点击「重新加载」。依次运行 `chrome-mcp-bridge stop` 和 `chrome-mcp-bridge start`，再重新连接 MCP 客户端以刷新工具。使用自托管网关时，也要从同一版本的源码重新构建网关。
+
+## 连接与使用实测
+
+测试使用全新安装的 CLI、解压后的扩展和独立 Chrome 配置。配对后，`chrome-mcp-bridge doctor` 显示 `bridge: true`、`chrome: true`、`paused: false`。
+
+| 连接方式 | 实际结果 |
+| --- | --- |
+| macOS 本地 Codex CLI 0.154.0 | Codex 的应用服务器识别出 18 个工具，打开标签页、填表、点击提交并读回确认页。测试服务器收到一次 POST，文字与填写内容一致。测试直接通过 Codex 调用工具，模型请求数为零。 |
+| macOS 本地 Claude Code 2.1.334 | 使用安装向导生成的配置并配对 Chrome 后，`claude mcp list` 显示 **Connected**。这项验证覆盖客户端握手，网页操作另由 Codex 和 MCP SDK 实测。 |
+| 自托管 HTTPS 网关 | 测试客户端完成 OAuth 授权，经本地程序建立的 WSS 连接，在 Chrome 中打开已允许的站点并读到页面。 |
+| 网页版 ChatGPT、Claude | 已提供接入步骤，两个产品的真实账户连接和任务执行仍待验证。 |
+
+首次使用可让 AI「开启一个会话，访问 https://example.com 并告诉我页面标题」。要操作已经打开的网页，先让 AI 开启会话，再到扩展弹窗分配该标签页。[中文安装与配对指南](docs/INSTALL.zh-CN.md)
+
+## 网页版 ChatGPT 和 Claude
+
+按[自托管说明](apps/gateway/README.md)启动 Docker 服务，为域名配置 HTTPS，再用设备凭证连接本地程序。在支持自定义 MCP 的账户中添加服务的 `/mcp` 地址，通过 OAuth 授权。最后在 Chrome 扩展中加入允许远程访问的站点来源。
+
+网页 AI 使用时，Chrome 和本地程序都需保持运行。网页工具返回的内容会经过自托管服务。只授权你愿意传给 AI 服务商的站点和页面。项目提供这两个网页客户端的接入配置，实际账户可用性需要验证。
+
+| 功能 | 操作 |
+| --- | --- |
+| 会话与标签页 | 新建会话、分配已有标签页、打开、导航、关闭 |
+| 页面读取 | 精简正文和元素、截图、等待 |
+| 页面操作 | 点击、填写、按键和滚动 |
+| 调试 | 在启用的来源记录控制台、网络请求元数据和基础页面性能 |
+
+如果只需要点击或填表，可在 `browser_snapshot` 设置 `mode: "controls"`，跳过正文并保留元素引用。见[英文 token 对比](docs/TOKEN-USE.md)。
+
+Chrome 调试工具支持读取控制台与基本异常、查看网络请求路径与状态及耗时，以及读取导航和绘制指标。默认可调试 localhost；其他站点请在插件的 **Remote & developer permissions → Additional developer origins** 中加入完整来源。先调用 `debug_console` 或 `debug_network`，再复现问题。断点、任意 JavaScript 和完整请求内容请使用 Chrome DevTools。
+
+遇到 `outcome_unknown`，请先检查网页实际状态，再决定是否重试。密码和验证码请手动填写。
+
+## 滚动与表单提交
+
+要找到长页面底部的「保存」或「下一页」，可以按以下顺序调用工具。
+
+1. 用 `browser_snapshot` 读取控件，设置 `mode: "controls"`。当控件超过 100 个，默认快照会优先返回屏幕上可见的控件。设置 `scope: "viewport"` 可以只看当前可见区域。
+2. 用 `browser_scroll` 的 `deltaY` 滚动整页，正数向下，负数向上。如果正文在独立面板里，从 `scrollRegions` 按名称或屏幕位置选中面板，把它的 `ref` 传给 `browser_scroll`。返回的 `movedBy` 是实际位移，`atBottom` 表示已到该区域目前的底部。可见面板超过 8 个时，把 `nextRegionOffset` 作为下一次快照的 `regionOffset` 继续读取。
+3. 再取一次快照，用最新 `elements` 中的引用点击目标按钮。遇到异步加载，可等待目标文字出现后再取快照。有些列表滚到底后还会继续加载。
+
+要按页面顺序列出所有已渲染的控件，使用 `scope: "document"`。每次最多返回 100 个，把结果中的 `nextControlOffset` 作为下一次的 `controlOffset` 即可继续。滚动或列表变化后，从零开始重新读取。完整模式的正文上限为 12,000 个字符。滚动工具适用于有原生滚动条的页面和面板。依靠滚轮手势缩放的画布、内嵌页面和 Shadow DOM 中的控件仍可能需要手动操作。
+
+`browser_fill` 会核对普通字段的实际文字，成功时返回 `verified: true`。网页截断或拒绝输入、字段内容与请求不符时，会返回 `outcome_unknown`。核对通过后可以点击「保存」或「提交」。如果页面一直保留上一次的「已保存」提示，`browser_wait` 也会匹配到它。连续更新资料时，重新打开记录并核对这次修改的值更可靠。端到端测试还检查了服务器收到的 POST 内容。[英文测试结果](README.md#validation)
+
+### Chrome 滚动实测
+
+以下结果来自 Chrome for Testing 159.0.8154.6。测试使用临时浏览器配置，通过 MCP 调用扩展。可在源码目录运行 `pnpm build` 和 `pnpm test:browser` 复现。
+
+| 测试场景 | 实测结果 |
+| --- | --- |
+| 131 个控件，最后一个是「保存」 | 按文档顺序分两次读到 100 和 31 个控件。整页向下滚动 5,168 像素后，默认快照找到「保存」。点击后，测试服务器收到一次表单 POST，浏览器显示保存确认页。 |
+| 侧栏和正文分别滚动 | 侧栏覆盖原来的滚轮落点时，整页滚动 600 像素，两个面板都停在原位。指定正文面板滚动 1,344 像素后，快照找到「下一页」。点击后服务器收到一次 POST，页面显示「面板已翻页」。侧栏到底后再滚动，实际位移为零，正文和整页的位置均保持稳定。 |
+
+另一个 Chrome 回归用例在页尾前放了 5,500 行内容。滚到页尾后，默认快照与当前视口快照都读到了摘要文字和保存按钮。
+
+## 新标签页与断线
+
+点击普通的新标签页链接后，插件可把新页交给当前会话。远程客户端还需得到最终站点的授权。网站脚本弹窗或复用已有窗口时，可能需要在扩展中手动分配。
+
+如果一次写操作返回 `outcome_unknown`，先在 Chrome 检查页面。若扩展向本地桥接器报告写入结果不确定，桥接器会结束该会话并取消排队操作。要让 AI 继续，先新建会话，把原标签页分配给它，再判断是否需要重试。
+
+任务结束时调用 `session_close`。如果直接退出本地客户端，闲置会话可能继续占用名额约一小时。所有客户端合计最多同时保留 32 个会话。
+
+## 从源码运行
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+node apps/bridge/dist/cli.js setup
+```
+
+加载 `apps/extension/dist` 作为已解压扩展。运行 `pnpm package:preview` 生成 CLI 安装包、扩展 ZIP 和校验值。已通过 66 项回归测试和 Chrome 端到端测试，覆盖表单提交、长页面、断线恢复，以及在调试操作进行中撤销权限。Linux arm64 上从源码构建的网关也通过 11 项网关测试，并验证了容器重建后的授权恢复。[完整测试记录及复现命令](README.md#validation)
+
+MIT 许可。

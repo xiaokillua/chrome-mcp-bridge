@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test
+      - run: pnpm test:browser
+      - run: pnpm package:preview
+      - run: docker compose --env-file apps/gateway/deploy/env.example -f apps/gateway/deploy/compose.yaml config --quiet
+      - run: docker compose --env-file apps/gateway/deploy/env.example -f apps/gateway/deploy/compose.yaml build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chrome-mcp-bridge-preview
+          path: release/
+          if-no-files-found: error
