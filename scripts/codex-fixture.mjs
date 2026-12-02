@@ -29,7 +29,18 @@ ${config}
 
   const child = spawn(executable, ['app-server', '--stdio'], {
     cwd: directory,
-    env: { PATH: process.env.PATH, CODEX_HOME: codexDirectory },
+    env: {
+      PATH: process.env.PATH,
+      ...(process.platform === 'win32' ? {
+        SystemRoot: process.env.SystemRoot,
+        USERPROFILE: process.env.USERPROFILE,
+        APPDATA: process.env.APPDATA,
+        LOCALAPPDATA: process.env.LOCALAPPDATA,
+        TEMP: process.env.TEMP,
+        TMP: process.env.TMP,
+      } : {}),
+      CODEX_HOME: codexDirectory,
+    },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   const pending = new Map();

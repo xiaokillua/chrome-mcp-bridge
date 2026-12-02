@@ -25,6 +25,18 @@
 
 首次使用可让 AI「开启一个会话，访问 https://example.com 并告诉我页面标题」。要操作已经打开的网页，先让 AI 开启会话，再到扩展弹窗分配该标签页。[中文安装与配对指南](docs/INSTALL.zh-CN.md)
 
+### Windows 与 Ubuntu 全新安装实测
+
+2026 年 12 月 2 日，在三台全新的 GitHub 托管虚拟机上，用 Node.js 24.22.3 和教程里的命令安装了公开的 v0.1.0 发布包。三台都与正式版 Google Chrome 配对成功，检查结果均为 `bridge: true`、`chrome: true` 和 `paused: false`。
+
+| 测试环境 | Google Chrome | Codex CLI 0.154.0 实测结果 |
+| --- | --- | --- |
+| Windows 11（ARM64） | 158.0.8127.37 | 识别出 18 个工具，在新标签页读到 **Example Domain**。 |
+| Windows Server 2025（x64） | 158.0.8127.89 | 识别出 18 个工具，在新标签页读到 **Example Domain**。 |
+| Ubuntu 24.04（x64） | 158.0.8127.36 | 识别出 18 个工具，在新标签页读到 **Example Domain**。 |
+
+自动化测试开启 Chrome「开发者模式」，用 Chrome 的测试接口选中解压后的文件夹，通过扩展弹窗配对，再将生成的设置写入全新的 Codex CLI 配置。测试直接调用浏览器工具，模型请求数为零。另一次桌面核对在 Windows 11 和 Ubuntu 上打开了原生文件夹选择器，托管桌面的自动化停在确认文件夹这一步。 [通过的安装测试](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46895066105) · [原生选择器核对](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46893967041)
+
 ## Reddit token 实测
 
 在同一个 Chrome 标签页中，两种工具依次读到了 Reddit 首页、向下滚动 670 像素后出现的新帖子，以及同一篇帖子的正文和评论。

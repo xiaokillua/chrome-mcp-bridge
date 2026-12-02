@@ -7,12 +7,17 @@
 **开始前**
 
 - 使用电脑上的 Google Chrome 125 或更新版本。在 Chrome 地址栏输入 `chrome://settings/help`，按回车查看版本。
-- 安装 [Node.js 24 LTS](https://nodejs.org/zh-cn/download)。在版本菜单选 **24.x LTS**，再下载对应 Mac 或 Windows 的安装程序。Linux 用户请选择适合自己发行版的安装方式。
-- 在电脑上登录 [Codex](https://openai.com/codex/)。如果你用 Claude Code，或者只在网页上使用 ChatGPT 或 Claude，先看[其他 AI 客户端](#其他-ai-客户端)。
+- 安装 [Node.js 24 LTS](https://nodejs.org/zh-cn/download)。在版本菜单选 **24.x LTS**，再下载对应 Mac 或 Windows 的安装程序。Linux 用户在下载页面选择 **Linux** 和 **nvm**，按页面给出的命令安装。Linux 发行版默认提供的 Node.js 版本可能较旧。
+- 在电脑上登录 [Codex](https://openai.com/codex/)。Linux 用户可以在终端[安装并登录 Codex CLI](https://learn.chatgpt.com/docs/codex/cli)。如果你用 Claude Code，或者只在网页上使用 ChatGPT 或 Claude，先看[其他 AI 客户端](#其他-ai-客户端)。
 
 ## 1. 把扩展装进 Chrome
 
-1. [点击下载 Chrome 扩展 ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.1.0/chrome-mcp-bridge-extension-0.1.0.zip)。Mac 双击 ZIP 解压，Windows 右键选择「全部解压缩」。把解压后的文件夹保存在以后找得到的位置。
+1. [点击下载 Chrome 扩展 ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.1.0/chrome-mcp-bridge-extension-0.1.0.zip)，在「下载」文件夹找到 ZIP 并解压。
+   - **Mac** 在「访达」里双击 ZIP。
+   - **Windows** 在「文件资源管理器」里右键点击 ZIP，选择「全部解压缩」，再点「提取」。
+   - **Linux** 用归档管理器打开 ZIP，点击「解压」，并给扩展新建一个文件夹。
+
+   把解压后的文件夹保存在以后找得到的位置。
 2. 在 Chrome **地址栏**输入 `chrome://extensions`，按回车。
 3. 打开右上角的「开发者模式」（**Developer mode**），点击「加载已解压的扩展程序」（**Load unpacked**）。
 4. 选中能直接看到 `manifest.json` 的那个**文件夹**。页面上出现 **Chrome MCP Bridge** 卡片，说明扩展已加载。
@@ -21,7 +26,7 @@
 
 Mac 按 **Command + 空格**，搜索并打开「终端」。Windows 在开始菜单搜索并打开 **PowerShell**。Linux 打开系统的终端应用。
 
-先在终端输入 `node --version`，按回车。看到 v24 或更新版本就可以继续。如果找不到命令，装好 Node.js 后重新打开终端窗口。
+先在终端输入 `node --version`，按回车。看到 v24 或更新版本就可以继续。如果找不到命令，或者版本低于 v24，按上面的说明安装 Node.js 后重新打开终端窗口。
 
 找到对应系统的这一组命令。**一次复制一行**到终端，按回车，等它运行完再复制下一行。
 
@@ -39,6 +44,8 @@ npm.cmd install --prefix "$HOME\.chrome-mcp-bridge-cli" "https://github.com/xiao
 node "$HOME\.chrome-mcp-bridge-cli\node_modules\chrome-mcp-bridge\cli.js" setup --client codex
 ```
 
+Windows 上这两条命令可能要等一两分钟。看到 PowerShell 重新出现可以输入命令的提示符，再粘贴下一行。
+
 第一行把程序装到你的用户目录。第二行启动它，然后显示一行 Chrome 配对信息和一段 Codex 配置。先保留窗口，接下来要分别复制这两段。里面有访问密钥，请只在自己的电脑上使用。
 
 ## 3. 在 Chrome 扩展里配对
@@ -51,7 +58,7 @@ node "$HOME\.chrome-mcp-bridge-cli\node_modules\chrome-mcp-bridge\cli.js" setup 
 
 ## 4. 让 Codex 使用这个连接
 
-1. 先打开一次 Codex，让它初始化设置。然后打开你的 Codex 配置文件。
+1. 先打开一次 Codex，让它初始化设置。保留显示安装结果的终端窗口，再打开第二个终端窗口执行下面的命令。Linux 上的 Nano 会占用第二个窗口，这样还能从第一个窗口复制配置。
 
    **Mac**
 
@@ -63,12 +70,25 @@ node "$HOME\.chrome-mcp-bridge-cli\node_modules\chrome-mcp-bridge\cli.js" setup 
 
    **Windows（PowerShell）**
 
+   如果你用桌面版，请在 **Settings → Agent environment** 确认选的是 **Windows native**（Windows 原生）。如果你用 Codex CLI，请从 PowerShell 启动。 [Codex 官方 Windows 说明](https://learn.chatgpt.com/docs/app/windows#windows-subsystem-for-linux-wsl)
+
    ```powershell
    New-Item -ItemType Directory -Path "$HOME\.codex" -Force | Out-Null
-   notepad "$HOME\.codex\config.toml"
+   if (-not (Test-Path -LiteralPath "$HOME\.codex\config.toml")) { New-Item -ItemType File -Path "$HOME\.codex\config.toml" | Out-Null }
+   notepad.exe "$HOME\.codex\config.toml"
    ```
 
-   如果记事本询问是否创建文件，点「是」。如果保存时弹出「另存为」，将文件类型设为「所有文件」，文件名填写 `config.toml`。Linux 用户可以在文本编辑器中打开 `~/.codex/config.toml`。
+   这几行会在文件缺失时创建空文件，再用记事本打开。粘贴配置后按 **Ctrl + S** 保存即可。
+
+   **Linux**
+
+   ```sh
+   mkdir -p "$HOME/.codex"
+   touch "$HOME/.codex/config.toml"
+   nano "$HOME/.codex/config.toml"
+   ```
+
+   在 Nano 里粘贴配置后，依次按 **Ctrl + O**、**回车**、**Ctrl + X** 保存并退出。如果没有 Nano，可以用自己常用的纯文本编辑器打开同一个文件。
 
 2. 回到刚才的终端窗口，找到 **Codex configuration:**。从 `[mcp_servers.chrome-mcp-bridge]` 那行开始，一直复制到以 `CHROME_MCP_CLIENT_TOKEN` 开头的那行。
 3. 在 `config.toml` 的最底下留一个空行，再粘贴这一整段。如果文件里已有 Chrome MCP Bridge 配置，就替换那一整段，保留一份。保存文件，文件名是 `config.toml`。

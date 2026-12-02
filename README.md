@@ -25,6 +25,18 @@ The release checks used a fresh CLI installation, an unpacked extension and a te
 
 For a first task, ask your client to open a session, visit `https://example.com` and report its page title. For an existing tab, open a session first and assign the tab in the extension popup. [Installation and pairing](docs/INSTALL.md)
 
+### Fresh installation on Windows and Ubuntu
+
+On December 2, 2026, three clean GitHub-hosted VMs installed the public v0.1.0 release with Node.js 24.22.3 and the commands in the installation guide. Each paired with stock Google Chrome and reported `bridge: true`, `chrome: true` and `paused: false`.
+
+| Test environment | Google Chrome | Codex CLI 0.154.0 result |
+| --- | --- | --- |
+| Windows 11 (ARM64) | 158.0.8127.37 | Found 18 tools and read **Example Domain** in a new tab. |
+| Windows Server 2025 (x64) | 158.0.8127.89 | Found 18 tools and read **Example Domain** in a new tab. |
+| Ubuntu 24.04 (x64) | 158.0.8127.36 | Found 18 tools and read **Example Domain** in a new tab. |
+
+The automated run verified **Developer mode**, selected the extracted ZIP folder through Chrome's test API, paired through the extension popup, and wrote the generated settings to a fresh Codex CLI profile. Codex invoked the browser tools directly with zero model requests. The separate desktop check opened the native folder chooser on Windows 11 and Ubuntu. The hosted desktop automation stopped at folder confirmation. [Passing installation run](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46895066105) · [Native chooser check](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46893967041)
+
 ## Reddit token comparison
 
 Chrome MCP Bridge returned **53.8% fewer tool-response content tokens** than Computer Use in one live Reddit run. Both tools read the same Chrome tab at three points and found the newly visible posts, the original post and its comments.

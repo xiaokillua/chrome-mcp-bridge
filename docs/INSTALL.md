@@ -7,12 +7,17 @@ This guide takes you from downloading the extension to opening your first page w
 **Before you start**
 
 - Use Google Chrome 125 or later on a computer. To check your version, type `chrome://settings/help` in the Chrome address bar and press Enter.
-- Install [Node.js 24 LTS](https://nodejs.org/en/download). Select **24.x LTS** and the installer for your Mac or Windows PC. If you use Linux, choose the Linux option for your distribution.
-- Sign in to [Codex on your computer](https://openai.com/codex/). For Claude Code or a web-only client, see [Other AI clients](#other-ai-clients).
+- Install [Node.js 24 LTS](https://nodejs.org/en/download). Select **24.x LTS** and the installer for your Mac or Windows PC. On Linux, select **Linux** and **nvm** on the download page and follow the commands shown there. Your distribution may ship an older version of Node.js.
+- Sign in to [Codex on your computer](https://openai.com/codex/). On Linux, you can [install and sign in to Codex CLI](https://learn.chatgpt.com/docs/codex/cli) from the terminal. For Claude Code or a web-only client, see [Other AI clients](#other-ai-clients).
 
 ## 1. Add the extension to Chrome
 
-1. [Download the Chrome extension ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.1.0/chrome-mcp-bridge-extension-0.1.0.zip). Double-click it on Mac or right-click it and select **Extract All** on Windows. Keep the extracted folder somewhere you can find it again.
+1. [Download the Chrome extension ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.1.0/chrome-mcp-bridge-extension-0.1.0.zip). Locate it in **Downloads** and extract it.
+   - **Mac** Double-click the ZIP in Finder.
+   - **Windows** Right-click the ZIP in File Explorer, choose **Extract All**, then click **Extract**.
+   - **Linux** Open the ZIP in your archive manager, choose **Extract**, and select a new folder for the extension.
+
+   Keep the extracted folder somewhere you can find it again.
 2. Type `chrome://extensions` in the Chrome address bar and press Enter.
 3. Turn on **Developer mode** at the top right and click **Load unpacked**.
 4. Choose the extracted **folder** that contains `manifest.json`. A card named **Chrome MCP Bridge** should appear.
@@ -21,7 +26,7 @@ This guide takes you from downloading the extension to opening your first page w
 
 Open **Terminal** on Mac or Linux, or **PowerShell** on Windows. On Mac, press **Command + Space** and search for Terminal. On Windows, search for PowerShell in the Start menu.
 
-Run `node --version` first. If it prints v24 or later, continue. If the command is missing, install Node.js and open a new terminal window.
+Run `node --version` first. If it prints v24 or later, continue. If the command is missing or the version is older, follow the Node.js installation instructions above and open a new terminal window.
 
 Choose the block for your computer. Paste **one line at a time**, press Enter, and wait for it to finish before pasting the next line.
 
@@ -39,6 +44,8 @@ npm.cmd install --prefix "$HOME\.chrome-mcp-bridge-cli" "https://github.com/xiao
 node "$HOME\.chrome-mcp-bridge-cli\node_modules\chrome-mcp-bridge\cli.js" setup --client codex
 ```
 
+On Windows, allow a couple of minutes for these commands. Wait for the PowerShell prompt to return before pasting the next line.
+
 The first command installs the helper in your home folder. The second starts it and prints a pairing line and a Codex configuration block. Leave this window open so you can copy both. Keep that output private because it contains access keys.
 
 ## 3. Pair Chrome with the helper
@@ -51,7 +58,7 @@ The first command installs the helper in your home folder. The second starts it 
 
 ## 4. Connect Codex
 
-1. Open Codex once so it can initialize its settings. Then open its personal settings file in a text editor.
+1. Open Codex once so it can initialize its settings. Keep the terminal with the setup output open. Use a second terminal window for the commands below, especially if you are opening Nano on Linux.
 
    **Mac**
 
@@ -63,12 +70,25 @@ The first command installs the helper in your home folder. The second starts it 
 
    **Windows (PowerShell)**
 
+   In the desktop app, confirm that **Settings → Agent environment** is set to **Windows native**. For Codex CLI, start it from PowerShell. [Codex on Windows](https://learn.chatgpt.com/docs/app/windows#windows-subsystem-for-linux-wsl)
+
    ```powershell
    New-Item -ItemType Directory -Path "$HOME\.codex" -Force | Out-Null
-   notepad "$HOME\.codex\config.toml"
+   if (-not (Test-Path -LiteralPath "$HOME\.codex\config.toml")) { New-Item -ItemType File -Path "$HOME\.codex\config.toml" | Out-Null }
+   notepad.exe "$HOME\.codex\config.toml"
    ```
 
-   If Notepad asks to create the file, choose **Yes**. If **Save As** opens later, choose **All files** and enter `config.toml` so the file keeps that exact name. On Linux, open `~/.codex/config.toml` in your text editor.
+   This creates a blank file only if needed and opens it in Notepad. Save with **Ctrl + S** after pasting the configuration.
+
+   **Linux**
+
+   ```sh
+   mkdir -p "$HOME/.codex"
+   touch "$HOME/.codex/config.toml"
+   nano "$HOME/.codex/config.toml"
+   ```
+
+   After pasting the configuration in Nano, press **Ctrl + O**, **Enter**, then **Ctrl + X**. If Nano is unavailable, open the same file in your preferred plain-text editor.
 
 2. In the original terminal window, find **Codex configuration:**. Copy from the line `[mcp_servers.chrome-mcp-bridge]` through the line that begins `CHROME_MCP_CLIENT_TOKEN`.
 3. Add a blank line at the bottom of `config.toml` and paste that block. If the file already has a Chrome MCP Bridge block, replace that block so it appears only once. Save the file as `config.toml`.
