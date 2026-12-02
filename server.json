@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.xiaokillua/chrome-mcp-bridge",
+  "title": "Chrome MCP Bridge",
+  "description": "Read, scroll, fill forms and inspect developer diagnostics in assigned Chrome tabs.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/xiaokillua/chrome-mcp-bridge",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/xiaokillua/chrome-mcp-bridge/blob/main/docs/INSTALL.md"
+}
