@@ -15,7 +15,7 @@ This guide takes you from downloading the extension to opening your first page w
 1. [Download the Chrome extension ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.1.0/chrome-mcp-bridge-extension-0.1.0.zip). Locate it in **Downloads** and extract it.
    - **Mac** Double-click the ZIP in Finder.
    - **Windows** Right-click the ZIP in File Explorer, choose **Extract All**, then click **Extract**.
-   - **Linux** Right-click the ZIP in your file manager and choose **Extract Here**. If you open the ZIP with an archive manager, choose **Extract** and use a new folder for the extension.
+   - **Linux** Open the ZIP in your archive manager, choose **Extract**, and select a new folder for the extension.
 
    Keep the extracted folder somewhere you can find it again.
 2. Type `chrome://extensions` in the Chrome address bar and press Enter.
@@ -56,7 +56,7 @@ The first command installs the helper in your home folder. The second starts it 
 
 ## 4. Connect Codex
 
-1. Open Codex once so it can initialize its settings. Then open its personal settings file in a text editor.
+1. Open Codex once so it can initialize its settings. Keep the terminal with the setup output open. Use a second terminal window for the commands below, especially if you are opening Nano on Linux.
 
    **Mac**
 
@@ -67,6 +67,8 @@ The first command installs the helper in your home folder. The second starts it 
    ```
 
    **Windows (PowerShell)**
+
+   In the desktop app, confirm that **Settings → Agent environment** is set to **Windows native**. For Codex CLI, start it from PowerShell. [Codex on Windows](https://learn.chatgpt.com/docs/app/windows#windows-subsystem-for-linux-wsl)
 
    ```powershell
    New-Item -ItemType Directory -Path "$HOME\.codex" -Force | Out-Null

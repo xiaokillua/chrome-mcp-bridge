@@ -15,7 +15,7 @@
 1. [点击下载 Chrome 扩展 ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.1.0/chrome-mcp-bridge-extension-0.1.0.zip)，在「下载」文件夹找到 ZIP 并解压。
    - **Mac** 在「访达」里双击 ZIP。
    - **Windows** 在「文件资源管理器」里右键点击 ZIP，选择「全部解压缩」，再点「提取」。
-   - **Linux** 在文件管理器里右键点击 ZIP，选择「解压到此处」（**Extract Here**）。如果使用归档管理器打开 ZIP，点「解压」并为扩展新建一个文件夹。
+   - **Linux** 用归档管理器打开 ZIP，点击「解压」，并给扩展新建一个文件夹。
 
    把解压后的文件夹保存在以后找得到的位置。
 2. 在 Chrome **地址栏**输入 `chrome://extensions`，按回车。
@@ -56,7 +56,7 @@ node "$HOME\.chrome-mcp-bridge-cli\node_modules\chrome-mcp-bridge\cli.js" setup 
 
 ## 4. 让 Codex 使用这个连接
 
-1. 先打开一次 Codex，让它初始化设置。然后打开你的 Codex 配置文件。
+1. 先打开一次 Codex，让它初始化设置。保留显示安装结果的终端窗口，再打开第二个终端窗口执行下面的命令。Linux 上的 Nano 会占用第二个窗口，这样还能从第一个窗口复制配置。
 
    **Mac**
 
@@ -67,6 +67,8 @@ node "$HOME\.chrome-mcp-bridge-cli\node_modules\chrome-mcp-bridge\cli.js" setup 
    ```
 
    **Windows（PowerShell）**
+
+   如果你用桌面版，请在 **Settings → Agent environment** 确认选的是 **Windows native**（Windows 原生）。如果你用 Codex CLI，请从 PowerShell 启动。 [Codex 官方 Windows 说明](https://learn.chatgpt.com/docs/app/windows#windows-subsystem-for-linux-wsl)
 
    ```powershell
    New-Item -ItemType Directory -Path "$HOME\.codex" -Force | Out-Null

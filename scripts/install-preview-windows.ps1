@@ -15,6 +15,15 @@ public static class InstallPreviewWindows {
 
     [DllImport("user32.dll")]
     public static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    public static extern bool SetForegroundWindow(IntPtr window);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetDlgItem(IntPtr dialog, int controlId);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
 }
 '@
 
@@ -28,22 +37,20 @@ function Wait-ForResult([scriptblock]$Find, [string]$ErrorText) {
     throw $ErrorText
 }
 
+Add-Type -AssemblyName System.Windows.Forms
+$shell = New-Object -ComObject WScript.Shell
+
 if ($Action -eq 'ChooseFolder') {
     if (!(Test-Path -LiteralPath (Join-Path $Path 'manifest.json') -PathType Leaf)) {
         throw 'The extension folder must contain manifest.json.'
     }
 
     Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-    $dialog = Wait-ForResult {
-        $handle = [InstallPreviewWindows]::FindWindow('#32770', 'Select the extension directory.')
-        if ($handle -ne [IntPtr]::Zero) {
-            [Windows.Automation.AutomationElement]::FromHandle($handle)
-        }
+    $handle = Wait-ForResult {
+        $window = [InstallPreviewWindows]::FindWindow('#32770', 'Select the extension directory.')
+        if ($window -ne [IntPtr]::Zero) { $window }
     } 'Chrome did not open its native extension folder chooser.'
-
-    $findById = [Windows.Automation.PropertyCondition]::new(
-        [Windows.Automation.AutomationElement]::AutomationIdProperty, '1148'
-    )
+    $dialog = [Windows.Automation.AutomationElement]::FromHandle($handle)
     $findSelect = [Windows.Automation.AndCondition]::new(
         [Windows.Automation.PropertyCondition]::new(
             [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Button
@@ -57,18 +64,36 @@ if ($Action -eq 'ChooseFolder') {
             )
         )
     )
-    $field = Wait-ForResult {
-        $dialog.FindFirst([Windows.Automation.TreeScope]::Descendants, $findById)
-    } 'The extension folder chooser has no path field.'
-    $select = Wait-ForResult {
-        $dialog.FindFirst([Windows.Automation.TreeScope]::Descendants, $findSelect)
-    } 'The extension folder chooser has no Select Folder button.'
-    $field.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Path)
-    $select.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Wait-ForResult {
+        [void][InstallPreviewWindows]::SetForegroundWindow($handle)
+        [InstallPreviewWindows]::GetForegroundWindow() -eq $handle
+    } 'Chrome folder chooser could not be brought to the foreground.'
+    try {
+        # A folder-only dialog can omit the filename field. Use its Explorer address bar.
+        [Windows.Forms.Clipboard]::SetText($Path)
+        $shell.SendKeys('%d')
+        $null = Wait-ForResult {
+            $field = [Windows.Automation.AutomationElement]::FocusedElement
+            $field.Current.ControlType -eq [Windows.Automation.ControlType]::Edit -and [InstallPreviewWindows]::GetForegroundWindow() -eq $handle
+        } 'Chrome folder chooser did not focus its address bar.'
+        $shell.SendKeys('^a^v{ENTER}')
+        Start-Sleep -Milliseconds 900
+    } finally {
+        [Windows.Forms.Clipboard]::Clear()
+    }
+
+    $select = $dialog.FindFirst([Windows.Automation.TreeScope]::Descendants, $findSelect)
+    if ($select) {
+        $select.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    } else {
+        $button = [InstallPreviewWindows]::GetDlgItem($handle, 1)
+        if ($button -eq [IntPtr]::Zero -or ![InstallPreviewWindows]::PostMessage($button, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)) {
+            throw 'Chrome folder chooser has no Select Folder button.'
+        }
+    }
     return
 }
 
-Add-Type -AssemblyName System.Windows.Forms
 $inputReader = [IO.StreamReader]::new([Console]::OpenStandardInput(), [Text.Encoding]::UTF8)
 try { $content = $inputReader.ReadToEnd() }
 finally { $inputReader.Dispose() }
@@ -81,8 +106,6 @@ if (!(Test-Path -LiteralPath $Path)) {
 }
 Start-Process notepad.exe -ArgumentList ('"{0}"' -f $Path)
 $fileName = Split-Path -Leaf $Path
-$shell = New-Object -ComObject WScript.Shell
-
 try {
     $window = Wait-ForResult {
         foreach ($process in @(Get-Process -Name notepad -ErrorAction SilentlyContinue)) {
