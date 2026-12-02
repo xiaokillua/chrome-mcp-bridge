@@ -16,7 +16,7 @@ const extensionZip = `chrome-mcp-bridge-extension-${bridge.version}.zip`;
 const bundle = join(staging, 'cli.js');
 const documentation = [
   'README.md', 'README.zh-CN.md', 'LICENSE',
-  'docs/INSTALL.md', 'docs/INSTALL.zh-CN.md', 'docs/TOKEN-USE.md',
+  'docs/INSTALL.md', 'docs/INSTALL.zh-CN.md', 'docs/images/pair-chrome.png', 'docs/TOKEN-USE.md',
   'apps/gateway/README.md',
 ];
 

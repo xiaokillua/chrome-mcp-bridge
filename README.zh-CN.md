@@ -1,6 +1,6 @@
 # Chrome MCP Bridge
 
-[English README](README.md) · [下载 v0.1.0 预览版](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [中文安装指南](docs/INSTALL.zh-CN.md) · [实时实测](#reddit-实时运行实测) · [英文自托管指南](apps/gateway/README.md) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.xiaokillua%2Fchrome-mcp-bridge)
+[一步一步安装](docs/INSTALL.zh-CN.md) · [English README](README.md) · [下载 v0.1.0 预览版](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [实时实测](#reddit-实时运行实测) · [英文自托管指南](apps/gateway/README.md) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.xiaokillua%2Fchrome-mcp-bridge)
 
 让 Codex 或其他 MCP 客户端使用你分配的 Chrome 标签页。可以复用已有登录状态读取网页、滚动长页面或独立面板、填写表单，并查看控制台和请求耗时。
 
@@ -8,9 +8,9 @@
 
 ## 本机安装
 
-使用 Chrome 125 或以上版本和 Node.js 24 LTS。安装 CLI 后运行 `chrome-mcp-bridge setup`，在 Chrome 加载解压后的扩展，然后粘贴配对信息。完整步骤见[中文安装指南](docs/INSTALL.zh-CN.md)。
+从[一步一步安装](docs/INSTALL.zh-CN.md)开始。指南会告诉你下载哪个文件、在终端或 PowerShell 复制哪行命令，以及在 Chrome 点哪个按钮。
 
-升级预览版时，安装配套的 CLI 安装包，更新原目录中的扩展文件，在 `chrome://extensions` 点击「重新加载」。依次运行 `chrome-mcp-bridge stop` 和 `chrome-mcp-bridge start`，再重新连接 MCP 客户端以刷新工具。使用自托管网关时，也要从同一版本的源码重新构建网关。
+装好后，让 Codex 打开一个新标签页，看到它读出 **Example Domain** 就可以了。另有[其他 AI 客户端](docs/INSTALL.zh-CN.md#其他-ai-客户端)和[更新已有安装](docs/INSTALL.zh-CN.md#更新已有安装)的说明。
 
 ## 连接与使用实测
 

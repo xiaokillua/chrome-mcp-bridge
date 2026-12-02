@@ -1,6 +1,6 @@
 # Chrome MCP Bridge
 
-[Download v0.1.0 preview](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [Installation guide](docs/INSTALL.md) · [Live benchmark](#reddit-live-run-benchmark) · [Self-hosting](apps/gateway/README.md) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.xiaokillua%2Fchrome-mcp-bridge) · [简体中文](README.zh-CN.md)
+[Install step by step](docs/INSTALL.md) · [Download v0.1.0 preview](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [Live benchmark](#reddit-live-run-benchmark) · [Self-hosting](apps/gateway/README.md) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.xiaokillua%2Fchrome-mcp-bridge) · [简体中文](README.zh-CN.md)
 
 Connect Codex or another MCP client to Chrome tabs you assign. Read pages as structured text, scroll long pages and individual panels, fill forms, and inspect console messages or request timing in your existing Chrome profile.
 
@@ -8,11 +8,9 @@ Each AI session has its own tabs. Tabs in the same Chrome profile still share co
 
 ## Quick start
 
-Use Chrome 125 or later and Node.js 24 LTS. Get the extension ZIP and CLI tarball, install the CLI, and run `chrome-mcp-bridge setup`. Then load the unpacked extension in Chrome and paste the pairing string into its popup.
+Start with the [step-by-step installation guide](docs/INSTALL.md). It shows what to download, what to paste into Terminal or PowerShell, and which buttons to click in Chrome.
 
-The [installation guide](docs/INSTALL.md) walks through building or downloading the files, pairing Chrome, configuring Codex or Claude Code, and making your first call.
-
-When upgrading a preview, install the matching CLI tarball, update the unpacked extension in its existing directory and click **Reload** in `chrome://extensions`. Run `chrome-mcp-bridge stop` followed by `chrome-mcp-bridge start`, then reconnect the MCP client to refresh its tools. For a self-hosted connection, rebuild the gateway from the same source version.
+The first test opens a new Chrome tab and reads the title **Example Domain**. There are separate instructions for [other AI clients](docs/INSTALL.md#other-ai-clients) and [updating a previous installation](docs/INSTALL.md#update-an-existing-installation).
 
 ## Connection and usage results
 

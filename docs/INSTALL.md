@@ -1,65 +1,142 @@
 # Install Chrome MCP Bridge
 
-[简体中文](INSTALL.zh-CN.md) · [Project overview](../README.md) · [Self-hosted gateway](../apps/gateway/README.md)
+[简体中文](INSTALL.zh-CN.md) · [Project overview](../README.md)
 
-## 1. Get the extension and CLI
+This guide takes you from downloading the extension to opening your first page with Codex on your computer. The extension sits in Chrome. A small helper runs on the same computer and connects Chrome to your AI app.
 
-Use Chrome 125 or later and Node.js 24 LTS.
+**Before you start**
 
-Download the extension ZIP, CLI tarball and `SHA256SUMS` from the [v0.1.0 preview release](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0). In the download directory, check both files with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Install the tarball with `npm install --global ./chrome-mcp-bridge-0.1.0.tgz`, then run `chrome-mcp-bridge setup`.
+- Use Google Chrome 125 or later on a computer. To check your version, type `chrome://settings/help` in the Chrome address bar and press Enter.
+- Install [Node.js 24 LTS](https://nodejs.org/en/download). Select **24.x LTS** and the installer for your Mac or Windows PC. If you use Linux, choose the Linux option for your distribution.
+- Sign in to [Codex on your computer](https://openai.com/codex/). For Claude Code or a web-only client, see [Other AI clients](#other-ai-clients).
 
-To build the artifacts yourself, run these commands from the project root. If pnpm is unavailable, install it with `npm install --global pnpm@11.25.0`.
+## 1. Add the extension to Chrome
+
+1. [Download the Chrome extension ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.1.0/chrome-mcp-bridge-extension-0.1.0.zip). Double-click it on Mac or right-click it and select **Extract All** on Windows. Keep the extracted folder somewhere you can find it again.
+2. Type `chrome://extensions` in the Chrome address bar and press Enter.
+3. Turn on **Developer mode** at the top right and click **Load unpacked**.
+4. Choose the extracted **folder** that contains `manifest.json`. A card named **Chrome MCP Bridge** should appear.
+
+## 2. Install and start the helper
+
+Open **Terminal** on Mac or Linux, or **PowerShell** on Windows. On Mac, press **Command + Space** and search for Terminal. On Windows, search for PowerShell in the Start menu.
+
+Run `node --version` first. If it prints v24 or later, continue. If the command is missing, install Node.js and open a new terminal window.
+
+Choose the block for your computer. Paste **one line at a time**, press Enter, and wait for it to finish before pasting the next line.
+
+**Mac or Linux**
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm package:preview
+npm install --prefix "$HOME/.chrome-mcp-bridge-cli" "https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.1.0/chrome-mcp-bridge-0.1.0.tgz"
+node "$HOME/.chrome-mcp-bridge-cli/node_modules/chrome-mcp-bridge/cli.js" setup --client codex
 ```
 
-The build writes both files to `release/` and uses the system `zip` command. Install the tarball from wherever you saved it. For a source build of v0.1.0, run this from the project root:
+**Windows (PowerShell)**
+
+```powershell
+npm.cmd install --prefix "$HOME\.chrome-mcp-bridge-cli" "https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.1.0/chrome-mcp-bridge-0.1.0.tgz"
+node "$HOME\.chrome-mcp-bridge-cli\node_modules\chrome-mcp-bridge\cli.js" setup --client codex
+```
+
+The first command installs the helper in your home folder. The second starts it and prints a pairing line and a Codex configuration block. Leave this window open so you can copy both. Keep that output private because it contains access keys.
+
+## 3. Pair Chrome with the helper
+
+1. In the terminal, find the line directly below **Load the Chrome extension, open its popup and paste this pairing JSON:**. Copy that one line, including the opening `{` and closing `}`.
+2. In Chrome, click the **puzzle-piece icon** next to the address bar and choose **Chrome MCP Bridge**.
+3. Under **Connect this browser**, paste the line into **Setup string**, then click **Pair browser**. Wait for **Connected** at the top right.
+
+<img src="images/pair-chrome.png" alt="Chrome MCP Bridge popup showing the Setup string field, Pair browser button, and the green Connected status" width="440">
+
+## 4. Connect Codex
+
+1. Open Codex once so it can initialize its settings. Then open its personal settings file in a text editor.
+
+   **Mac**
+
+   ```sh
+   mkdir -p "$HOME/.codex"
+   touch "$HOME/.codex/config.toml"
+   open -e "$HOME/.codex/config.toml"
+   ```
+
+   **Windows (PowerShell)**
+
+   ```powershell
+   New-Item -ItemType Directory -Path "$HOME\.codex" -Force | Out-Null
+   notepad "$HOME\.codex\config.toml"
+   ```
+
+   If Notepad asks to create the file, choose **Yes**. If **Save As** opens later, choose **All files** and enter `config.toml` so the file keeps that exact name. On Linux, open `~/.codex/config.toml` in your text editor.
+
+2. In the original terminal window, find **Codex configuration:**. Copy from the line `[mcp_servers.chrome-mcp-bridge]` through the line that begins `CHROME_MCP_CLIENT_TOKEN`.
+3. Add a blank line at the bottom of `config.toml` and paste that block. If the file already has a Chrome MCP Bridge block, replace that block so it appears only once. Save the file as `config.toml`.
+4. Quit and reopen Codex. Start a new chat. If you use Codex from a terminal, exit and run `codex` again. [Official Codex MCP setup](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+
+## 5. Try your first page
+
+Paste this into the new Codex chat.
+
+> Use Chrome MCP Bridge to open https://example.com in a new Chrome tab and tell me the page title.
+
+You should see a new tab in Chrome and get the title **Example Domain** in Codex. The bridge assigns newly opened tabs to the AI automatically. To share a tab you already have open, ask the AI to open a Chrome MCP Bridge session, then pick the session and tab in the extension and click **Assign selected tab**.
+
+## Common problems
+
+| What you see | What to try |
+| --- | --- |
+| Chrome says `manifest.json` is missing | Extract the ZIP, then select the folder that directly contains `manifest.json`. |
+| The extension popup is hard to find | Open the puzzle-piece menu in Chrome and look for **Chrome MCP Bridge**. Pin it to keep it on the toolbar. |
+| **Pair browser** is dimmed or the popup stays **Offline** | Check that Step 2 finished and paste the whole `{…}` line from Step 3. After restarting your computer, use the same `node` command from Step 2 with `start` in place of `setup --client codex`. |
+| The popup shows **Connected**, but Codex has no Chrome MCP Bridge tools | Check that you saved your personal `config.toml` with the complete block from Step 4. Quit and relaunch Codex. Type `/mcp` to check the server list. |
+| The popup shows **Resume control** | Click it and try your task in a fresh session. |
+
+For a connection check, run your `node` command from Step 2 with `doctor` in place of `setup --client codex`. Look for `"bridge": true`, `"chrome": true`, and `"paused": false`. `"gateway": false` is normal for a local connection. If you report a problem, share the error message and leave out any tokens. [Open a GitHub issue](https://github.com/xiaokillua/chrome-mcp-bridge/issues/new)
+
+## Other AI clients
+
+<details>
+<summary>Claude Code on your computer</summary>
+
+Follow Steps 1–3. In Step 2 use `setup --client claude-code` in place of `setup --client codex`. For Step 4, run the following in Terminal or PowerShell outside a Claude Code session. It installs the generated settings in your user profile. Use Claude Code 2.1.327 or later.
 
 ```sh
-npm install --global ./release/chrome-mcp-bridge-0.1.0.tgz
-chrome-mcp-bridge setup
+node "$HOME/.chrome-mcp-bridge-cli/node_modules/chrome-mcp-bridge/cli.js" setup --client claude-code --json | node -p "JSON.stringify(JSON.parse(require('node:fs').readFileSync(0, 'utf8')).claudeCode.mcpServers['chrome-mcp-bridge'])" | claude mcp add-json --scope user chrome-mcp-bridge -
 ```
 
-Unzip the extension to a directory you can keep. In Chrome, open `chrome://extensions`, turn on **Developer mode**, and select **Load unpacked**. Pick the directory containing `manifest.json`.
+Run `claude mcp list` and look for `chrome-mcp-bridge` with the status **Connected**. Reopen Claude Code and use the same test prompt from Step 5. [Claude Code MCP configuration](https://code.claude.com/docs/en/mcp#add-mcp-servers-from-json-configuration)
 
-## 2. Pair Chrome
+</details>
 
-Open **Chrome MCP Bridge** from Chrome’s Extensions menu. Paste the pairing JSON printed by setup into **Setup string** and select **Pair browser**. When the popup shows **Connected**, the local bridge can accept MCP calls.
+**ChatGPT or Claude in a browser** requires a self-hosted gateway and an account that supports custom MCP connections. [Self-hosted setup](../apps/gateway/README.md)
 
-The setup output contains credentials. Copy only the relevant configuration to your client’s private settings and keep it out of version control.
+## Advanced setup
 
-## 3. Configure your MCP client
+### Update an existing installation
 
-### Codex
+Install the helper and extension from the same release. If you followed this guide, rerun the first command in Step 2 with the new helper download URL. For a global installation, install the new CLI tarball the same way you installed the old one. Update the files in the existing extension folder, then open `chrome://extensions` and click **Reload** on the Chrome MCP Bridge card. Run the helper command from Step 2 with `stop`, then with `start`, in place of `setup --client codex`. For a global installation, use `chrome-mcp-bridge stop` and `chrome-mcp-bridge start`. Restart your AI client to refresh its tools. For self-hosting, also rebuild the gateway from the same source version.
 
-Merge the generated TOML into `~/.codex/config.toml`. Keep any existing settings and restart Codex. Run `codex mcp list` to see the configured server. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+<details>
+<summary>Verify downloads, build from source, or start the helper on login</summary>
 
-### Claude Code
+- Download the two packages and `SHA256SUMS` from the [v0.1.0 preview release](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0). In the download folder, run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux to verify both files.
+- To build the packages, use pnpm 11.25.0 and the system `zip` command. Run `pnpm install --frozen-lockfile` and `pnpm package:preview` from the repository root. The packages are written to `release/`. In Step 2, use `./release/chrome-mcp-bridge-0.1.0.tgz` in place of the URL when running from the repository root.
+- On macOS, add `--start-on-login` to the setup command if you want the helper to start automatically when you sign in. Add `--disable-start-on-login` to remove that login setting.
 
-Merge the generated `mcpServers` entry into the top-level `mcpServers` object in your private `~/.claude.json`. Restart Claude Code and use `/mcp` to check the connection. [Claude Code MCP configuration](https://code.claude.com/docs/en/mcp)
+</details>
 
-### ChatGPT or Claude on the web
+<details>
+<summary>Manage and restore access</summary>
 
-Follow the [self-hosted gateway guide](../apps/gateway/README.md). A compatible account must allow custom MCP connections. After connecting with OAuth, add the exact site origins you wish to share in the extension’s **Remote & developer permissions**. Keep Chrome and the local bridge running.
+To release one session’s tab assignments, ask the AI to call `session_close` with that session’s `sessionId`. The extension shows the first eight characters of the ID in its session picker. The tabs stay open and other sessions continue.
 
-## 4. Run a first task
+**Revoke client access** removes authorization for the selected client and ends all of that client’s sessions. **Revoke all access** removes every local client credential and disables remote access. Both persist across restarts.
 
-Try: “Use Chrome MCP Bridge to start a session, open https://example.com, and tell me the page title.”
+To restore a local client, run the setup command from Step 2 with `--client codex`, `--client claude-code`, or your custom client ID. Use the newly generated credentials in that client, restart it, then start a fresh session. The default capabilities are `read,write,debug`. Add `--scopes read` or `--scopes read,write` to narrow them.
 
-To use a tab that was already open, first ask the AI to start a session. Select that session and tab in the extension, then click **Assign selected tab**. Each session label includes the first eight characters of its `sessionId` so you can distinguish sessions from the same client.
+If remote access was revoked **in the extension**, run the helper with `setup --restore-remote`. This enables remote access and clears all remote-client blocks. Each client still needs a valid gateway OAuth grant, and the extension needs to allow the site's origin. Start a new session after restoring access.
 
-Run `chrome-mcp-bridge doctor` if the client cannot connect. If it reports that control is paused, select **Resume control** in Chrome. On macOS, add `--start-on-login` to setup if you want the bridge to start when you sign in.
+Revoking a client on the gateway’s `/admin` page removes that client’s OAuth grants. Reauthorize the connector in the AI client to restore them. If the client was also revoked in the extension, follow both restoration steps.
 
-## 5. Manage and restore access
-
-To release one session’s tab assignments, ask the AI to call `session_close` with that session’s `sessionId`. The tabs stay open, other sessions continue, and the client can open a new session later.
-
-**Revoke client access** in the extension revokes the selected client’s authorization in the local bridge and ends **all of that client’s sessions**. **Revoke all access** removes every local client credential and disables remote access. These settings persist across restarts.
-
-For a local client, run `chrome-mcp-bridge setup --client codex`, `chrome-mcp-bridge setup --client claude-code`, or substitute your custom client ID. This restores only the named client. Replace its old MCP configuration with the newly generated credentials, restart that client, and open a fresh session. A restored client receives `read,write,debug` by default. Add `--scopes read` or `--scopes read,write` if it should have fewer capabilities.
-
-For remote access revoked **in the extension**, run `chrome-mcp-bridge setup --restore-remote` on the paired computer. This enables remote access and clears **all remote-client blocks** in that bridge configuration, including earlier revocations. A client still needs a valid gateway OAuth grant and permission for the site’s origin in the extension. Open a fresh session after restoring access.
-
-Revoking a client from the gateway’s `/admin` page removes that client’s OAuth grants instead. Reauthorize the connector in the AI client to restore those grants. If access was also revoked in the extension, its separate restoration step is still required.
+</details>
