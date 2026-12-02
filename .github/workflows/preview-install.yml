@@ -1,0 +1,72 @@
+name: Preview installation
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/preview-install.yml'
+      - 'docs/INSTALL*.md'
+      - 'scripts/codex-fixture.mjs'
+      - 'scripts/test-preview-install.mjs'
+      - 'scripts/install-preview-*'
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            codex: codex-x86_64-unknown-linux-musl
+          - os: windows-11-arm
+            codex: codex-aarch64-pc-windows-msvc.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Linux display utilities
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool
+      - name: Download the published preview extension and Codex CLI
+        shell: bash
+        env:
+          CODEX_BINARY_NAME: ${{ matrix.codex }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/install-check"
+          cd "$RUNNER_TEMP/install-check"
+          release=https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.1.0
+          curl -fsSLO "$release/chrome-mcp-bridge-extension-0.1.0.zip"
+          curl -fsSLO "$release/SHA256SUMS"
+          codex_release=https://github.com/openai/codex/releases/download/rust-v0.154.0
+          case "$RUNNER_OS" in
+            Linux)
+              curl -fsSL "$codex_release/$CODEX_BINARY_NAME.tar.gz" | tar -xz
+              ;;
+            Windows)
+              curl -fsSLO "$codex_release/$CODEX_BINARY_NAME"
+              ;;
+          esac
+          chmod +x "$CODEX_BINARY_NAME"
+      - name: Install and open a page (Linux)
+        if: runner.os == 'Linux'
+        env:
+          CODEX_BINARY_NAME: ${{ matrix.codex }}
+        run: xvfb-run -a node scripts/test-preview-install.mjs
+      - name: Install and open a page (Windows)
+        if: runner.os == 'Windows'
+        env:
+          CODEX_BINARY_NAME: ${{ matrix.codex }}
+        run: node scripts/test-preview-install.mjs

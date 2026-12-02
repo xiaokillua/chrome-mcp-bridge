@@ -5,10 +5,10 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
 // Exercise the installed client's actual MCP host without invoking a model.
-export async function connectCodexFixture({ executable, directory, origin, config }) {
+export async function connectCodexFixture({ executable, directory, origin, config, saveConfig = writeFile }) {
   const codexDirectory = join(directory, 'isolated-codex');
   await mkdir(codexDirectory, { mode: 0o700 });
-  await writeFile(join(codexDirectory, 'config.toml'), `
+  await saveConfig(join(codexDirectory, 'config.toml'), `
 model_provider = "release_fixture"
 model = "gpt-5"
 
@@ -29,7 +29,11 @@ ${config}
 
   const child = spawn(executable, ['app-server', '--stdio'], {
     cwd: directory,
-    env: { PATH: process.env.PATH, CODEX_HOME: codexDirectory },
+    env: {
+      PATH: process.env.PATH,
+      ...(process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP } : {}),
+      CODEX_HOME: codexDirectory,
+    },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   const pending = new Map();
