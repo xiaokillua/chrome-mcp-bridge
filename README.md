@@ -40,6 +40,23 @@ Chrome MCP Bridge returned **53.8% fewer tool-response content tokens** than Com
 
 Chrome MCP Bridge used viewport snapshots for the first two steps and a full snapshot for the post. Computer Use returned its native accessibility tree for the first step and accessibility diffs for the next two. We counted the returned text with `o200k_base`. The totals cover the three browser observations. End-to-end chat usage and billing also depend on tool arguments, conversation history, reasoning and the final answer.
 
+## Reddit full-turn token comparison
+
+In a separate replay benchmark, Codex reported **59,143 total tokens** for Chrome MCP Bridge and **83,712** for Computer Use. Chrome MCP Bridge used **24,569 fewer tokens (29.3%)** across the complete model turn.
+
+We recorded both tools' responses in the same Chrome tab on the Reddit homepage, after scrolling 670 px, and on the same discussion. A local script delivered the recorded responses immediately to two fresh Codex turns with the same prompt, tool schema, `gpt-6-astra` model and `medium` reasoning effort. Each run made three sequential tool calls and completed in four model responses. Both answers reported the homepage title, a topic from the scrolled feed, and two suggestions from the discussion's comments.
+
+| Codex usage | Chrome MCP Bridge | Computer Use |
+| --- | ---: | ---: |
+| Input | 58,968 | 83,539 |
+| ↳ Cached input | 36,096 | 34,432 |
+| ↳ Uncached input | 22,872 | 49,107 |
+| Output | 175 | 173 |
+| ↳ Reasoning output | 0 | 0 |
+| **Full-turn total** | **59,143** | **83,712** |
+
+These figures come from Codex's `thread/tokenUsage/updated` accounting. The totals include input and model output, including tool calls and the final answer. Cached input and reasoning output are included in their parent rows. The browser observations were captured live and replayed without a manual relay during either model turn. This benchmark measures one pair of replayed turns. Live browser latency and billing require separate measurements.
+
 ## ChatGPT and Claude on the web
 
 Deploy the [self-hosted gateway](apps/gateway/README.md) to a domain with HTTPS. Connect the local helper with the deployment’s device credential, add its `/mcp` URL to your AI account, then authorize access with OAuth. Add each permitted target site’s exact origin in the Chrome extension. The local helper must run while using a web client.
