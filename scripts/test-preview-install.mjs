@@ -15,20 +15,7 @@ const extension = join(scratch, 'Chrome MCP Bridge');
 const url = 'https://example.com/';
 
 function powershell(script) {
-  return run('pwsh', ['-NoProfile', '-NonInteractive', '-Command', script], { timeout: 90_000 });
-}
-
-function windowsDesktop(action, path, input) {
-  return new Promise((resolve, reject) => {
-    const child = execFile('powershell.exe', [
-      '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/install-preview-windows.ps1', '-Action', action, '-Path', path,
-    ], { timeout: 55_000 }, (error, stdout, stderr) => {
-      if (error) reject(new Error('Windows ' + action + ' failed: ' + stderr.trim(), { cause: error }));
-      else resolve(stdout.trim());
-    });
-    child.stdin.on('error', () => {});
-    child.stdin.end(input);
-  });
+  return run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { timeout: 90_000 });
 }
 
 // Run the same install commands that Windows and Linux readers copy from the guide.
@@ -71,26 +58,25 @@ let codex;
 try {
   browser = await chromium.launchPersistentContext(join(scratch, 'chrome-profile'), {
     channel: 'chrome',
-    headless: false,
+    headless: true,
     locale: 'en-US',
     ignoreDefaultArgs: ['--disable-extensions'],
-    args: windows ? ['--lang=en-US'] : ['--lang=en-US', '--ozone-platform=x11', '--gtk-version=3'],
+    args: ['--enable-unsafe-extension-debugging'],
   });
   const extensions = await browser.newPage();
   await extensions.goto('chrome://extensions/');
   await extensions.locator('extensions-toolbar').locator('#devMode').click();
-  const load = extensions.getByRole('button', { name: 'Load unpacked', exact: true });
-  await load.click();
-  if (windows) await windowsDesktop('ChooseFolder', extension);
-  else await run('bash', ['scripts/install-preview-linux.sh', extension], { timeout: 35_000 });
+  await extensions.getByRole('button', { name: 'Load unpacked', exact: true }).waitFor();
+  // A hosted runner can open the native chooser, but its desktop may refuse input.
+  // Use the browser-level test API to choose the folder in this disposable profile.
+  const cdp = await browser.browser().newBrowserCDPSession();
+  const { product } = await cdp.send('Browser.getVersion');
+  const { id } = await cdp.send('Extensions.loadUnpacked', { path: extension });
+  await cdp.detach();
   const installed = extensions.locator('extensions-item').filter({ hasText: manifest.name });
   await installed.waitFor({ timeout: 15_000 });
-  const id = await installed.getAttribute('id');
-  assert.match(id, /^[a-p]{32}$/);
-  const cdp = await browser.newCDPSession(extensions);
-  const { product } = await cdp.send('Browser.getVersion');
-  await cdp.detach();
-  console.log(product + ': loaded the published ZIP through Load unpacked.');
+  assert.equal(await installed.getAttribute('id'), id);
+  console.log(product + ': loaded the published ZIP in stock Google Chrome via its test API.');
 
   const { pairing, config, doctor } = await installHelper();
   console.log('Ran both commands in the installation guide on Node ' + process.version + '.');
@@ -109,7 +95,6 @@ try {
     directory: scratch,
     origin: 'http://127.0.0.1',
     config,
-    ...(windows ? { saveConfig: (path, contents) => windowsDesktop('SaveConfig', path, contents) } : {}),
   });
   async function call(name, args = {}) {
     const result = await codex.callTool({ name, arguments: args });

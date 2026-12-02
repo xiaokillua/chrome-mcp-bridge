@@ -8,7 +8,6 @@ on:
       - 'docs/INSTALL*.md'
       - 'scripts/codex-fixture.mjs'
       - 'scripts/test-preview-install.mjs'
-      - 'scripts/install-preview-*'
 
 permissions:
   contents: read
@@ -23,6 +22,8 @@ jobs:
             codex: codex-x86_64-unknown-linux-musl
           - os: windows-11-arm
             codex: codex-aarch64-pc-windows-msvc.exe
+          - os: windows-2025
+            codex: codex-x86_64-pc-windows-msvc.exe
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
@@ -35,11 +36,6 @@ jobs:
       - name: Install browser test dependencies
         shell: bash
         run: npm install --no-save --ignore-scripts --package-lock=false
-      - name: Install Linux display utilities
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb xdotool xclip
       - name: Download the published preview extension and Codex CLI
         shell: bash
         env:
@@ -60,20 +56,7 @@ jobs:
               ;;
           esac
           chmod +x "$CODEX_BINARY_NAME"
-      - name: Install and open a page (Linux)
-        if: runner.os == 'Linux'
-        env:
-          CODEX_BINARY_NAME: ${{ matrix.codex }}
-        run: xvfb-run -a node scripts/test-preview-install.mjs
-      - name: Install and open a page (Windows)
-        if: runner.os == 'Windows'
+      - name: Install and open a page
         env:
           CODEX_BINARY_NAME: ${{ matrix.codex }}
         run: node scripts/test-preview-install.mjs
-      - uses: actions/upload-artifact@v7
-        if: failure() && runner.os == 'Linux'
-        with:
-          name: linux-extension-picker
-          path: ${{ runner.temp }}/install-check/linux-folder-picker.png
-          if-no-files-found: ignore
-          retention-days: 7
