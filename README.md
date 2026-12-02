@@ -1,8 +1,8 @@
 # Chrome MCP Bridge
 
-[Download v0.1.0 preview](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [Installation guide](docs/INSTALL.md) · [Self-hosting](apps/gateway/README.md) · [简体中文](README.zh-CN.md)
+[Download v0.1.0 preview](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [Installation guide](docs/INSTALL.md) · [Live benchmark](#reddit-live-run-benchmark) · [Self-hosting](apps/gateway/README.md) · [简体中文](README.zh-CN.md)
 
-Connect MCP clients to Chrome tabs you control. Use your existing Chrome profile for tasks such as reading a dashboard, filling a test form, taking a screenshot, or inspecting your app’s console and request timing.
+Connect Codex or another MCP client to Chrome tabs you assign. Read pages as structured text, scroll long pages and individual panels, fill forms, and inspect console messages or request timing in your existing Chrome profile.
 
 Each AI session has its own tabs. Tabs in the same Chrome profile still share cookies and sign-in state.
 
@@ -56,6 +56,21 @@ We recorded both tools' responses in the same Chrome tab on the Reddit homepage,
 | **Full-turn total** | **59,143** | **83,712** |
 
 These figures come from Codex's `thread/tokenUsage/updated` accounting. The totals include input and model output, including tool calls and the final answer. Cached input and reasoning output are included in their parent rows. The browser observations were captured live and replayed without a manual relay during either model turn. This benchmark measures one pair of replayed turns. Live browser latency and billing require separate measurements.
+
+## Reddit live run benchmark
+
+In one pair of live Chrome runs, Chrome MCP Bridge used **65.8% fewer total tokens** and completed **21.04 seconds sooner (44.8% less elapsed time)** than Computer Use.
+
+| Codex measurement | Chrome MCP Bridge | Computer Use |
+| --- | ---: | ---: |
+| **Full-turn tokens** | **120,875** | **353,330** |
+| Cached input | 98,944 | 298,752 |
+| Uncached input | 21,563 | 54,159 |
+| Model output | 368 | 419 |
+| Model tool calls | 3 | 6 |
+| **Elapsed time** | **25.94 s** | **46.99 s** |
+
+Two fresh Codex turns used `gpt-6-astra` with `medium` reasoning effort and the same Chrome profile. Each opened Reddit, scrolled the live feed, and read the same discussion and its comments. Tool results flowed back automatically as the browser ran. Elapsed time covers the model turn from start to final answer, including tool waits. The bridge grouped navigation and snapshots into three model calls, Computer Use made six calls, and the live feed and cache hits varied between runs. These figures come from one pair of live turns.
 
 ## ChatGPT and Claude on the web
 
@@ -143,5 +158,7 @@ To include the Codex tool-call check, run `CHROME_MCP_TEST_CODEX=codex pnpm test
 The repository’s CI workflow runs the build, type check, tests, packaging and Docker build on Ubuntu with Node.js 24. On a fresh Linux machine, use `pnpm exec playwright install --with-deps chromium` to install the browser’s system dependencies.
 
 For development, use `node apps/bridge/dist/cli.js setup` and load `apps/extension/dist` as the unpacked extension. Release artifacts and SHA-256 checksums are written to `release/`. Packaging requires `zip`. The browser test uses `openssl` to create an isolated test certificate.
+
+If you try Chrome MCP Bridge, share your browser, client and what happened in [GitHub Issues](https://github.com/xiaokillua/chrome-mcp-bridge/issues). If it helps your workflow, star the repository to follow updates.
 
 MIT licensed.

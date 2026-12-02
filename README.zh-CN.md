@@ -1,8 +1,8 @@
 # Chrome MCP Bridge
 
-[English README](README.md) · [下载 v0.1.0 预览版](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [中文安装指南](docs/INSTALL.zh-CN.md) · [英文自托管指南](apps/gateway/README.md)
+[English README](README.md) · [下载 v0.1.0 预览版](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [中文安装指南](docs/INSTALL.zh-CN.md) · [实时实测](#reddit-实时运行实测) · [英文自托管指南](apps/gateway/README.md)
 
-让支持 MCP 的 AI 使用你指定的 Chrome 标签页。可以复用已有登录状态读取网页、填写普通表单、截图，也可以查看自己应用的控制台、请求状态和性能指标。
+让 Codex 或其他 MCP 客户端使用你分配的 Chrome 标签页。可以复用已有登录状态读取网页、滚动长页面或独立面板、填写表单，并查看控制台和请求耗时。
 
 每个 AI 会话有自己的标签页。它们仍共享同一个 Chrome 配置文件的登录状态。
 
@@ -54,6 +54,21 @@ Chrome MCP Bridge 前两步使用视口快照，帖子详情使用完整快照�
 | **整轮合计** | **59,143** | **83,712** |
 
 数据来自 Codex 的 `thread/tokenUsage/updated`。总量包含输入和模型输出，计算了工具调用和最终回答。缓存输入已计入输入，推理输出已计入输出。浏览器样本来自真实网页，两次模型运行通过自动回放消除了人工转交等待。结果只覆盖这对回放，实时浏览器操作耗时和费用需另行测量。
+
+## Reddit 实时运行实测
+
+两边各在真实 Chrome 运行一次。Chrome MCP Bridge **整轮少用 65.8% 的 token，耗时缩短 21.04 秒（44.8%）**。
+
+| Codex 实测指标 | Chrome MCP Bridge | Computer Use |
+| --- | ---: | ---: |
+| **整轮 tokens** | **120,875** | **353,330** |
+| 缓存输入 | 98,944 | 298,752 |
+| 未缓存输入 | 21,563 | 54,159 |
+| 模型输出 | 368 | 419 |
+| 模型发起的工具调用 | 3 | 6 |
+| **整轮耗时** | **25.94 秒** | **46.99 秒** |
+
+两轮使用同一个 Chrome 配置、`gpt-6-astra` 模型和 `medium` 推理档位，均实时打开 Reddit、滚动信息流、阅读同一篇讨论和评论。工具结果自动返回给模型。耗时从模型回合开始计到最终回答，包含工具等待。Chrome MCP Bridge 将导航和快照合并为三次调用，Computer Use 用了六次。两轮实时推荐和缓存命中也有差异，所以这组数字只适用于这一次对照。
 
 ## 网页版 ChatGPT 和 Claude
 
@@ -114,5 +129,7 @@ node apps/bridge/dist/cli.js setup
 ```
 
 加载 `apps/extension/dist` 作为已解压扩展。运行 `pnpm package:preview` 生成 CLI 安装包、扩展 ZIP 和校验值。已通过 66 项回归测试和 Chrome 端到端测试，覆盖表单提交、长页面、断线恢复，以及在调试操作进行中撤销权限。Linux arm64 上从源码构建的网关也通过 11 项网关测试，并验证了容器重建后的授权恢复。[完整测试记录及复现命令](README.md#validation)
+
+欢迎在 [GitHub Issues](https://github.com/xiaokillua/chrome-mcp-bridge/issues) 分享你用的浏览器、客户端和测试结果。如果对你的工作有帮助，可以给仓库点个 Star 关注更新。
 
 MIT 许可。
