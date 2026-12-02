@@ -15,7 +15,7 @@ const extension = join(scratch, 'Chrome MCP Bridge');
 const url = 'https://example.com/';
 
 function powershell(script) {
-  return run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { timeout: 90_000 });
+  return run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', "$ErrorActionPreference = 'Stop'; " + script], { timeout: 90_000 });
 }
 
 // Run the same install commands that Windows and Linux readers copy from the guide.
@@ -43,10 +43,7 @@ const sums = await readFile(join(scratch, 'SHA256SUMS'), 'utf8');
 assert.ok(sums.includes(createHash('sha256').update(bytes).digest('hex') + '  ' + archive));
 await mkdir(extension);
 if (windows) {
-  const command = 'Expand-Archive -LiteralPath $env:BRIDGE_ZIP -DestinationPath $env:BRIDGE_EXTENSION';
-  process.env.BRIDGE_ZIP = join(scratch, archive);
-  process.env.BRIDGE_EXTENSION = extension;
-  await powershell(command);
+  await run(join(process.env.SystemRoot, 'System32', 'tar.exe'), ['-xf', join(scratch, archive), '-C', extension]);
 } else {
   await run('unzip', ['-q', join(scratch, archive), '-d', extension]);
 }
