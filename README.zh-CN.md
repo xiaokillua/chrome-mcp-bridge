@@ -1,6 +1,6 @@
 # Chrome MCP Bridge
 
-[English README](README.md) · [下载 v0.1.0 预览版](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [中文安装指南](docs/INSTALL.zh-CN.md) · [实时实测](#reddit-实时运行实测) · [英文自托管指南](apps/gateway/README.md)
+[English README](README.md) · [下载 v0.1.0 预览版](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [中文安装指南](docs/INSTALL.zh-CN.md) · [实时实测](#reddit-实时运行实测) · [英文自托管指南](apps/gateway/README.md) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.xiaokillua%2Fchrome-mcp-bridge)
 
 让 Codex 或其他 MCP 客户端使用你分配的 Chrome 标签页。可以复用已有登录状态读取网页、滚动长页面或独立面板、填写表单，并查看控制台和请求耗时。
 
