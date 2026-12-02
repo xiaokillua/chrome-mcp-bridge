@@ -27,6 +27,19 @@ The release checks used a fresh CLI installation, an unpacked extension and a te
 
 For a first task, ask your client to open a session, visit `https://example.com` and report its page title. For an existing tab, open a session first and assign the tab in the extension popup. [Installation and pairing](docs/INSTALL.md)
 
+## Reddit token comparison
+
+Chrome MCP Bridge returned **53.8% fewer tool-response content tokens** than Computer Use in one live Reddit run. Both tools read the same Chrome tab at three points and found the newly visible posts, the original post and its comments.
+
+| Step | Chrome MCP Bridge | Computer Use |
+| --- | ---: | ---: |
+| Read the Reddit homepage | 2,109 | 5,410 |
+| Read the feed after scrolling down 670 px | 3,170 | 12,698 |
+| Read the same post and its comments | 7,062 | 8,617 |
+| **Total** | **12,341** | **26,725** |
+
+Chrome MCP Bridge used viewport snapshots for the first two steps and a full snapshot for the post. Computer Use returned its native accessibility tree for the first step and accessibility diffs for the next two. We counted the returned text with `o200k_base`. The totals cover the three browser observations. End-to-end chat usage and billing also depend on tool arguments, conversation history, reasoning and the final answer.
+
 ## ChatGPT and Claude on the web
 
 Deploy the [self-hosted gateway](apps/gateway/README.md) to a domain with HTTPS. Connect the local helper with the deployment’s device credential, add its `/mcp` URL to your AI account, then authorize access with OAuth. Add each permitted target site’s exact origin in the Chrome extension. The local helper must run while using a web client.
