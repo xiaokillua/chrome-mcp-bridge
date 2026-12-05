@@ -1,6 +1,6 @@
 # Chrome MCP Bridge
 
-[Install step by step](docs/INSTALL.md) · [Download v0.1.0 preview](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [Live benchmark](#reddit-live-run-benchmark) · [Self-hosting](apps/gateway/README.md) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.xiaokillua%2Fchrome-mcp-bridge) · [简体中文](README.zh-CN.md)
+[Install step by step](docs/INSTALL.md) · [Download v0.1.0 preview](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [Live benchmark](#reddit-live-run-benchmark) · [Self-hosting](apps/gateway/README.md) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.xiaokillua%2Fchrome-mcp-bridge) · [Glama listing](https://glama.ai/mcp/servers/xiaokillua/chrome-mcp-bridge) · [简体中文](README.zh-CN.md)
 
 Connect Codex or another MCP client to Chrome tabs you assign. Read pages as structured text, scroll long pages and individual panels, fill forms, and inspect console messages or request timing in your existing Chrome profile.
 
