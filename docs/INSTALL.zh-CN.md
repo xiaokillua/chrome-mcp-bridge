@@ -102,6 +102,8 @@ Windows 上这两条命令可能要等一两分钟。看到 PowerShell 重新出
 
 如果 Chrome 里出现新标签页，Codex 回答 **Example Domain**，就安装成功了。AI 新开的标签页会自动分配给它。如果想让 AI 读取你已经打开的网页，先请它开启 Chrome MCP Bridge 会话，再到扩展里选中会话和标签页，点击 **Assign selected tab**。
 
+如果 Chrome MCP Bridge 帮到了你，可以[一次性打赏支持项目维护](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true)。
+
 ## 常见问题
 
 | 看到的情况 | 怎么处理 |

@@ -102,6 +102,8 @@ Paste this into the new Codex chat.
 
 You should see a new tab in Chrome and get the title **Example Domain** in Codex. The bridge assigns newly opened tabs to the AI automatically. To share a tab you already have open, ask the AI to open a Chrome MCP Bridge session, then pick the session and tab in the extension and click **Assign selected tab**.
 
+If Chrome MCP Bridge is useful to you, you can [leave a one-time tip to support maintenance](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true).
+
 ## Common problems
 
 | What you see | What to try |
