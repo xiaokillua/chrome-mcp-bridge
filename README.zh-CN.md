@@ -6,6 +6,8 @@
 
 每个 AI 会话有自己的标签页。它们仍共享同一个 Chrome 配置文件的登录状态。
 
+如果这个项目对你有帮助，可以通过 [Ko-fi 一次性打赏](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true)支持维护。
+
 ## 本机安装
 
 从[一步一步安装](docs/INSTALL.zh-CN.md)开始。指南会告诉你下载哪个文件、在终端或 PowerShell 复制哪行命令，以及在 Chrome 点哪个按钮。

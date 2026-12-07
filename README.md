@@ -6,6 +6,8 @@ Connect Codex or another MCP client to Chrome tabs you assign. Read pages as str
 
 Each AI session has its own tabs. Tabs in the same Chrome profile still share cookies and sign-in state.
 
+If the bridge is useful to you, you can [support its maintenance with a one-time Ko-fi tip](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true).
+
 ## Quick start
 
 Start with the [step-by-step installation guide](docs/INSTALL.md). It shows what to download, what to paste into Terminal or PowerShell, and which buttons to click in Chrome.
