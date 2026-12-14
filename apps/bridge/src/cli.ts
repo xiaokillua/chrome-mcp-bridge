@@ -111,6 +111,8 @@ async function start(config: Config, executable = entrypoint): Promise<Status> {
   const existing = await status(config);
   if (existing) return existing;
   const child = spawn(process.execPath, [executable, 'foreground'], {
+    // Do not keep the extracted installer directory open on Windows.
+    cwd: home,
     detached: true,
     stdio: 'ignore',
     env: { ...process.env, CHROME_MCP_BRIDGE_HOME: home },

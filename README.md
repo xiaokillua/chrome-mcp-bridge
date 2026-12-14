@@ -1,22 +1,52 @@
 # Chrome MCP Bridge
 
-[Install step by step](docs/INSTALL.md) · [Download v0.1.0 preview](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [Live benchmark](#reddit-live-run-benchmark) · [Self-hosting](apps/gateway/README.md) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.xiaokillua%2Fchrome-mcp-bridge) · [Glama listing](https://glama.ai/mcp/servers/xiaokillua/chrome-mcp-bridge) · [简体中文](README.zh-CN.md)
+[**Download the v0.2.0 installer**](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-setup-0.2.0.zip) · [Step-by-step guide](docs/INSTALL.md) · [Test results](#validation) · [简体中文](README.zh-CN.md)
 
-Connect Codex or another MCP client to Chrome tabs you assign. Read pages as structured text, scroll long pages and individual panels, fill forms, and inspect console messages or request timing in your existing Chrome profile.
+Give Codex or another MCP client access to the Chrome tabs you choose. Ask it to update a field, scroll the right panel to find **Save**, and check that the new value appears. It can also read pages and inspect console messages and request timings.
 
-Each AI session has its own tabs. Tabs in the same Chrome profile still share cookies and sign-in state.
+![A real Chrome run changes the project name to Moonrise, scrolls the settings panel, saves once and reads the confirmation](docs/images/chrome-mcp-bridge.gif)
 
-If the bridge is useful to you, you can [support its maintenance with a one-time Ko-fi tip](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true).
+[Recorded with real MCP calls](https://github.com/xiaokillua/chrome-mcp-bridge/blob/main/scripts/record-demo.mjs) on a local example form in Chrome. The left column explains each call. The timing is adjusted for readability.
 
-## Quick start
+## Quick start with Codex
 
-Start with the [step-by-step installation guide](docs/INSTALL.md). It shows what to download, what to paste into Terminal or PowerShell, and which buttons to click in Chrome.
+You need desktop Chrome 125+, [Node.js 24+](https://nodejs.org/en/download) and Codex. The local installer prepares the extension and configures Codex. It backs up existing settings before editing them.
 
-The first test opens a new Chrome tab and reads the title **Example Domain**. There are separate instructions for [other AI clients](docs/INSTALL.md#other-ai-clients) and [updating a previous installation](docs/INSTALL.md#update-an-existing-installation).
+1. [Download and extract the setup ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-setup-0.2.0.zip). Open **Install.cmd** on Windows or **Install.command** on Mac. On Linux, run `sh Install.command` in the extracted folder. Prefer the terminal? [Install with one command](docs/INSTALL.md#1-install-and-configure-codex).
+2. In `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select the folder printed by the installer. Open **Chrome MCP Bridge** from the puzzle icon, paste the private setup line and click **Pair browser**. [See the pairing screenshot](docs/INSTALL.md#3-pair-chrome).
+3. When Chrome says **Connected**, restart Codex and try this in a new chat.
+
+> Use Chrome MCP Bridge to open https://example.com in a new tab and tell me the page title.
+
+Look for **Example Domain**. The bridge assigns new tabs to that session. For a tab you already have open, select the session and tab in the extension and click **Assign selected tab**. Tabs in the same Chrome profile share cookies and sign-in state.
+
+[Check or restart](docs/INSTALL.md#check-or-restart-the-connection) · [Upgrade from v0.1.0](docs/INSTALL.md#update-an-existing-installation) · [Claude Code](docs/INSTALL.md#other-ai-clients) · [Self-hosting](apps/gateway/README.md) · [All downloads](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.0)
+
+## How many tokens did it use?
+
+In [one live Reddit comparison](#reddit-live-run-benchmark), the same model completed the task with **120,875 vs 353,330 total tokens** and took **25.94 vs 46.99 seconds**. That run used **65.8% fewer tokens** with the bridge. A [separate comparison](#reddit-token-comparison) measured **53.8% fewer tokens in tool responses alone**. Results vary with the page, cache and tool calls. These measurements predate v0.2.0.
 
 ## Connection and usage results
 
-The release checks used a fresh CLI installation, an unpacked extension and a temporary Chrome profile. Once paired, `chrome-mcp-bridge doctor` reported `bridge: true`, `chrome: true` and `paused: false`.
+### v0.2.0 installation checks
+
+On December 15, 2026 (Malaysia time), Codex CLI 0.154.0 read the configuration written by the installer. All four environments found **18 tools** and read **Example Domain** from a new Chrome tab after a helper restart.
+
+| System | Google Chrome | Node.js | Result |
+| --- | --- | --- | --- |
+| macOS on Apple silicon | 158.0.8127.109 | 26.0.0 | Passed locally |
+| Windows 11 ARM64 | 158.0.8127.108 | 24.23.0 | [Passed](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/49370901153/job/151943523008) |
+| Windows Server 2025 x64 | 158.0.8127.108 | 24.23.0 | [Passed](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/49370901153/job/151943523265) |
+| Ubuntu 24.04 x64 | 158.0.8127.88 | 24.22.3 | [Passed](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/49370901153/job/151943523194) |
+
+The [installation test](https://github.com/xiaokillua/chrome-mcp-bridge/blob/main/scripts/test-preview-install.mjs) served a candidate package locally, ran the guide's command twice, cleared the temporary npm cache and ran the extracted installer script. It verified that existing settings and their backup survived, that the extension matched the standalone ZIP and that Chrome reconnected. It used Chrome's test API to select the folder and paired through the extension popup. It did not automate desktop double-clicks, OS approval dialogs or the native folder picker.
+
+The [upgrade test](https://github.com/xiaokillua/chrome-mcp-bridge/blob/main/scripts/test-upgrade.mjs) on macOS also moved a v0.1.0 installation to v0.2.0. A simulated extension reconnected using the existing pairing. Read-only access and other Codex servers were preserved. Disabled and malformed configurations stayed untouched.
+
+<details>
+<summary>Previous v0.1.0 results, Claude Code and the self-hosted gateway</summary>
+
+The original v0.1.0 checks used a temporary profile. Once paired, `doctor` reported `bridge: true`, `chrome: true` and `paused: false`.
 
 | Client or connection | What was verified |
 | --- | --- |
@@ -38,6 +68,8 @@ On December 2, 2026, three clean GitHub-hosted VMs installed the public v0.1.0 r
 | Ubuntu 24.04 (x64) | 158.0.8127.36 | Found 18 tools and read **Example Domain** in a new tab. |
 
 The automated run verified **Developer mode**, selected the extracted ZIP folder through Chrome's test API, paired through the extension popup, and wrote the generated settings to a fresh Codex CLI profile. Codex invoked the browser tools directly with zero model requests. The separate desktop check opened the native folder chooser on Windows 11 and Ubuntu. The hosted desktop automation stopped at folder confirmation. [Passing installation run](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46895066105) · [Native chooser check](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46893967041)
+
+</details>
 
 ## Reddit token comparison
 
@@ -134,12 +166,12 @@ Call `debug_console` or `debug_network` before reproducing an issue. Pass the re
 
 ## Validation
 
-The v0.1.0 preview passed 66 regression tests and an end-to-end run with Chrome for Testing. The checks use local fixtures, a temporary browser profile and a test certificate.
+The v0.2.0 preview passed 72 regression tests and an end-to-end run with Chrome for Testing. The checks use local fixtures, a temporary browser profile and a test certificate.
 
 | Check | Verified coverage |
 | --- | --- |
 | MCP schema · 7 tests | Tool arguments, write classification, typed form inputs, text waits, snapshot scope and pagination, scroll targets and pixel bounds, and rejection of unsupported tools and restricted URLs |
-| Local bridge · 3 tests | Client and tab-session isolation, queued permission changes, persisted revocation, prevention of queued writes after an uncertain result, and macOS launch configuration generation |
+| Local bridge · 9 tests | Codex configuration merge, private backups, repeat installs, conflict handling, restart, client and tab-session isolation, queued permission changes, persisted revocation, prevention of queued writes after an uncertain result, and macOS launch configuration generation |
 | Extension · 45 tests | Form controls, scrolling, snapshot references and diagnostic redaction. Cancelling debugger access releases that tab. Removing developer permission during a pending operation suppresses the diagnostic result. |
 | Gateway · 11 tests | OAuth code and PKCE, token refresh and replay rejection, persisted grants, client-scoped revocation, malformed responses, cancellation on disconnect and validation of persisted credentials |
 | Chrome end to end | Pair, open independent tabs, fill and click, capture a PNG, pause and resume, reconnect after broker and browser restarts, and call Chrome through HTTPS, OAuth and WSS |
@@ -165,6 +197,8 @@ pnpm test:browser
 pnpm package:preview
 ```
 
+With Google Chrome and Codex CLI installed, run `node scripts/test-preview-install.mjs` to test the packaged installer in a temporary profile. Set `CHROME_MCP_TEST_PORT` to an unused port if the default is busy. Run `node scripts/test-upgrade.mjs` to compare with the published v0.1.0 package.
+
 To include the Codex tool-call check, run `CHROME_MCP_TEST_CODEX=codex pnpm test:browser` with the Codex CLI on your PATH. To test installed release artifacts, set `CHROME_MCP_TEST_CLI` to the absolute path of the installed CLI script and `CHROME_MCP_TEST_EXTENSION` to the unpacked extension directory.
 
 The repository’s CI workflow runs the build, type check, tests, packaging and Docker build on Ubuntu with Node.js 24. On a fresh Linux machine, use `pnpm exec playwright install --with-deps chromium` to install the browser’s system dependencies.
@@ -173,4 +207,6 @@ For development, use `node apps/bridge/dist/cli.js setup` and load `apps/extensi
 
 If you try Chrome MCP Bridge, share your browser, client and what happened in [GitHub Issues](https://github.com/xiaokillua/chrome-mcp-bridge/issues). If it helps your workflow, star the repository to follow updates.
 
-MIT licensed.
+If the bridge is useful to you, you can [support its maintenance with a one-time Ko-fi tip](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true).
+
+[MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.xiaokillua%2Fchrome-mcp-bridge) · [Glama](https://glama.ai/mcp/servers/xiaokillua/chrome-mcp-bridge) · MIT licensed.

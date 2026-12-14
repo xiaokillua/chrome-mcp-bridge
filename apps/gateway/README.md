@@ -16,7 +16,7 @@ Use a Linux Docker host with a public DNS hostname and ports 80/443 available. T
    ```
 
    Create the configured data directory before running setup, with mode `0700`. Setup refuses to overwrite existing `config.json`, writes it with mode `0600`, and prints the generated owner password, OAuth client secrets, device URL and device token once. Store these securely. Restarting containers must reuse this directory; regenerating the owner ID/keys changes identity and invalidates prior connections.
-3. Set `CHROME_MCP_DEVICE_TOKEN` in your shell to the device token printed by setup. Then run `chrome-mcp-bridge setup --gateway https://<hostname>` on the computer running Chrome. The local helper connects to the gateway over WebSocket.
+3. Set `CHROME_MCP_DEVICE_TOKEN` in your shell to the device token printed by setup. On the computer running Chrome, replace the example hostname and run `node "$HOME/.chrome-mcp-bridge-cli/bridge.mjs" setup --gateway https://bridge.example.com` for the v0.2 installer, or `chrome-mcp-bridge setup --gateway https://bridge.example.com` for a global install. The local helper connects to the gateway over WebSocket.
 4. Add `https://<hostname>/mcp` as a custom MCP connector in each AI client. Choose OAuth with your own/pre-registered client credentials. Use client ID `chatgpt` or `claude` and the corresponding generated secret. Token endpoint authentication is `client_secret_post`. Sign in with the generated owner password and authorize browser access once. Both clients use authorization code with S256 PKCE.
 5. Open `https://<hostname>/admin` to revoke a client. This requires the owner password. Revocation removes grants and tokens immediately and cancels that client's active requests. Other clients keep their authorization.
 

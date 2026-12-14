@@ -1,22 +1,52 @@
 # Chrome MCP Bridge
 
-[一步一步安装](docs/INSTALL.zh-CN.md) · [English README](README.md) · [下载 v0.1.0 预览版](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.1.0) · [实时实测](#reddit-实时运行实测) · [英文自托管指南](apps/gateway/README.md) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.xiaokillua%2Fchrome-mcp-bridge) · [Glama 收录](https://glama.ai/mcp/servers/xiaokillua/chrome-mcp-bridge)
+[**下载 v0.2.0 一键安装包**](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-setup-0.2.0.zip) · [新手图文教程](docs/INSTALL.zh-CN.md) · [实测结果](#连接与使用实测) · [English](README.md)
 
-让 Codex 或其他 MCP 客户端使用你分配的 Chrome 标签页。可以复用已有登录状态读取网页、滚动长页面或独立面板、填写表单，并查看控制台和请求耗时。
+让 Codex 或其他 MCP 客户端使用你指定的 Chrome 标签页。比如请它修改资料、滚动右侧面板找到「保存」，再核对新内容。它也可以读取网页、查看控制台消息和请求耗时。
 
-每个 AI 会话有自己的标签页。它们仍共享同一个 Chrome 配置文件的登录状态。
+![真实 Chrome 演示，修改项目名为 Moonrise，滚动设置面板，只保存一次并核对结果](docs/images/chrome-mcp-bridge.gif)
 
-如果这个项目对你有帮助，可以通过 [Ko-fi 一次性打赏](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true)支持维护。
+[用 MCP 实际操作 Chrome 录制](https://github.com/xiaokillua/chrome-mcp-bridge/blob/main/scripts/record-demo.mjs)。右侧是本地示例表单，左侧标注每一步调用的工具。为了方便阅读，调整了画面停留时间。
 
-## 本机安装
+## 用 Codex 快速上手
 
-从[一步一步安装](docs/INSTALL.zh-CN.md)开始。指南会告诉你下载哪个文件、在终端或 PowerShell 复制哪行命令，以及在 Chrome 点哪个按钮。
+准备好桌面版 Chrome 125 或更高版本、[Node.js 24 或更高版本](https://nodejs.org/en/download) 和 Codex。安装器会准备扩展文件并自动配置 Codex，修改已有配置前会先备份。
 
-装好后，让 Codex 打开一个新标签页，看到它读出 **Example Domain** 就可以了。另有[其他 AI 客户端](docs/INSTALL.zh-CN.md#其他-ai-客户端)和[更新已有安装](docs/INSTALL.zh-CN.md#更新已有安装)的说明。
+1. [下载安装包并解压](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-setup-0.2.0.zip)。Windows 双击 **Install.cmd**，Mac 双击 **Install.command**。Linux 在解压目录运行 `sh Install.command`。也可以[复制一条命令安装](docs/INSTALL.zh-CN.md#1-安装并自动配置-codex)。
+2. 在 Chrome 地址栏打开 `chrome://extensions`，开启「开发者模式」，点击「加载已解压的扩展程序」，选择安装器显示的文件夹。点拼图图标打开 **Chrome MCP Bridge**，粘贴私有配对信息，点击 **Pair browser**。[查看配对截图](docs/INSTALL.zh-CN.md#3-配对-chrome)
+3. 看到 **Connected** 后，完全退出并重新打开 Codex，在新对话里试试这句话。
+
+> 用 Chrome MCP Bridge 在新标签页打开 https://example.com 并告诉我页面标题。
+
+收到 **Example Domain** 就表示连通了。AI 新开的标签页会自动分配给当前会话。要让它操作已打开的页面，请在扩展里选中会话和标签页，再点 **Assign selected tab**。同一个 Chrome 配置下的标签页仍共享登录状态。
+
+[检查连接或重启](docs/INSTALL.zh-CN.md#检查连接或重启助手) · [从 v0.1.0 升级](docs/INSTALL.zh-CN.md#更新已有安装) · [Claude Code](docs/INSTALL.zh-CN.md#其他-ai-客户端) · [自托管](apps/gateway/README.md) · [全部下载](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.0)
+
+## 实际用了多少 token？
+
+在[一次同模型 Reddit 实时对比](#reddit-实时运行实测)中，Chrome MCP Bridge 和 Computer Use 整轮分别用了 **120,875 和 353,330 个 token**，耗时 **25.94 秒和 46.99 秒**。这次整轮少用 **65.8%**。另一次[只统计工具返回内容](#reddit-token-实测)的对比节省了 **53.8%**。两次测试均早于 v0.2.0，页面内容、缓存和调用次数会影响结果。
 
 ## 连接与使用实测
 
-测试使用全新安装的 CLI、解压后的扩展和独立 Chrome 配置。配对后，`chrome-mcp-bridge doctor` 显示 `bridge: true`、`chrome: true`、`paused: false`。
+### v0.2.0 安装实测
+
+2026 年 12 月 15 日（马来西亚时间），用 Codex CLI 0.154.0 直接读取安装器生成的配置。四个环境都在助手重启后识别出 **18 个工具**，并在 Chrome 新标签页读到 **Example Domain**。
+
+| 测试环境 | Google Chrome | Node.js | 结果 |
+| --- | --- | --- | --- |
+| macOS，Apple 芯片 | 158.0.8127.109 | 26.0.0 | 本机通过 |
+| Windows 11 ARM64 | 158.0.8127.108 | 24.23.0 | [通过](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/49370901153/job/151943523008) |
+| Windows Server 2025 x64 | 158.0.8127.108 | 24.23.0 | [通过](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/49370901153/job/151943523265) |
+| Ubuntu 24.04 x64 | 158.0.8127.88 | 24.22.3 | [通过](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/49370901153/job/151943523194) |
+
+[安装测试](https://github.com/xiaokillua/chrome-mcp-bridge/blob/main/scripts/test-preview-install.mjs)把教程里的下载地址换成本地候选包，连续安装两次，清掉临时 npm 缓存后，再运行解压出的启动脚本。测试检查了原配置、备份、扩展文件一致性和重连。测试通过 Chrome 的测试接口选择扩展文件夹，在扩展弹窗中配对。桌面双击、系统弹窗确认和原生文件夹选择器仍需用户操作。
+
+Mac 上还做了[旧版升级测试](https://github.com/xiaokillua/chrome-mcp-bridge/blob/main/scripts/test-upgrade.mjs)。从 v0.1.0 升级后，模拟扩展用原配对信息重连成功。原先的只读权限、其他 Codex 服务器配置都保留了，已禁用或格式有误的配置没有被覆盖。
+
+<details>
+<summary>展开查看 v0.1.0、Claude Code 和自托管网关的历史实测</summary>
+
+以下为 v0.1.0 的历史测试。使用独立 Chrome 配置完成配对后，`doctor` 显示 `bridge: true`、`chrome: true`、`paused: false`。
 
 | 连接方式 | 实际结果 |
 | --- | --- |
@@ -38,6 +68,8 @@
 | Ubuntu 24.04（x64） | 158.0.8127.36 | 识别出 18 个工具，在新标签页读到 **Example Domain**。 |
 
 自动化测试开启 Chrome「开发者模式」，用 Chrome 的测试接口选中解压后的文件夹，通过扩展弹窗配对，再将生成的设置写入全新的 Codex CLI 配置。测试直接调用浏览器工具，模型请求数为零。另一次桌面核对在 Windows 11 和 Ubuntu 上打开了原生文件夹选择器，托管桌面的自动化停在确认文件夹这一步。 [通过的安装测试](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46895066105) · [原生选择器核对](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46893967041)
+
+</details>
 
 ## Reddit token 实测
 
@@ -142,8 +174,10 @@ pnpm build
 node apps/bridge/dist/cli.js setup
 ```
 
-加载 `apps/extension/dist` 作为已解压扩展。运行 `pnpm package:preview` 生成 CLI 安装包、扩展 ZIP 和校验值。已通过 66 项回归测试和 Chrome 端到端测试，覆盖表单提交、长页面、断线恢复，以及在调试操作进行中撤销权限。Linux arm64 上从源码构建的网关也通过 11 项网关测试，并验证了容器重建后的授权恢复。[完整测试记录及复现命令](README.md#validation)
+加载 `apps/extension/dist` 作为已解压扩展。运行 `pnpm package:preview` 生成一键安装包、CLI 包、扩展 ZIP 和校验值。v0.2.0 已通过 72 项回归测试和 Chrome 端到端测试，覆盖表单提交、长页面、断线恢复，以及在调试操作进行中撤销权限。Linux arm64 上从源码构建的网关也通过 11 项网关测试，并验证了容器重建后的授权恢复。[完整测试记录及复现命令](README.md#validation)
 
 欢迎在 [GitHub Issues](https://github.com/xiaokillua/chrome-mcp-bridge/issues) 分享你用的浏览器、客户端和测试结果。如果对你的工作有帮助，可以给仓库点个 Star 关注更新。
 
-MIT 许可。
+如果这个项目对你有帮助，可以通过 [Ko-fi 一次性打赏](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true)支持维护。
+
+[MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.xiaokillua%2Fchrome-mcp-bridge) · [Glama](https://glama.ai/mcp/servers/xiaokillua/chrome-mcp-bridge) · MIT 许可。

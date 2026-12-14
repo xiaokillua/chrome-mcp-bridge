@@ -2,7 +2,7 @@
 
 [简体中文](INSTALL.zh-CN.md) · [Project overview](../README.md) · [Updating from v0.1.0](#update-an-existing-installation)
 
-One command installs the local helper, prepares the Chrome extension, and adds the server to Codex. You confirm the extension and pair it in Chrome. No ZIP extraction or manual editing of Codex settings is needed.
+Use the downloadable installer or paste one command. Both prepare the Chrome extension, start the helper and configure Codex automatically. You confirm loading and pairing in Chrome.
 
 **Before you start** · Use a desktop with Google Chrome 125 or newer, [Node.js 24 LTS or newer](https://nodejs.org/en/download) with npm, and [Codex](https://openai.com/codex/). Open Codex once and sign in. On Windows use the native Windows app or CLI with PowerShell. On Linux you can use [Codex CLI](https://learn.chatgpt.com/docs/codex/cli). [Using Claude Code or a web client?](#other-ai-clients)
 
@@ -26,15 +26,15 @@ npx --yes https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2
 npx.cmd --yes https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-0.2.0.tgz install
 ```
 
-Wait for **Local helper running**. Leave this window open. You will use the folder path and the private line starting with `{"port":` in the next steps. Do not share that line or a screenshot of this window.
+Wait for **Local helper running**. The terminal method may take a minute or two on Windows. Leave this window open. You will use the folder path and the private line starting with `{"port":` in the next steps. Do not share that line or a screenshot of this window.
 
-The command runs this project's release from GitHub. It puts the helper in `~/.chrome-mcp-bridge-cli`, prepares an extension folder under your home directory and updates the Chrome MCP Bridge entry in `~/.codex/config.toml` (or `CODEX_HOME`). It saves a private `.bak` next to an existing file before changing it. Running it again with identical settings leaves that file alone.
+The installer puts the helper in `~/.chrome-mcp-bridge-cli`, prepares an extension folder under your home directory and updates the Chrome MCP Bridge entry in `~/.codex/config.toml` (or `CODEX_HOME`). It saves a private `.bak` next to an existing file before changing it. Running it again with identical settings leaves that file alone.
 
 ## 2. Allow the extension in Chrome
 
 1. Type `chrome://extensions` into the Chrome address bar and press Enter.
 2. Turn on **Developer mode** at the top right, then click **Load unpacked**.
-3. Choose the **extension** folder inside **Chrome MCP Bridge**. The terminal shows its full path under **Extension folder**. Keep this folder in place.
+3. Choose the **extension** folder inside **Chrome MCP Bridge**. The terminal shows its full path under **Extension folder**. Keep this folder in place. The similar folder in Downloads is only a copy.
 
 | System | How to find the folder in the chooser |
 | --- | --- |
@@ -85,7 +85,7 @@ node "$HOME/.chrome-mcp-bridge-cli/bridge.mjs" doctor
 | What you see | What to try |
 | --- | --- |
 | `node` or `npx` is missing | Install [Node.js](https://nodejs.org/en/download) with npm, reopen the terminal and run `node --version`. It should show v24 or later. On Windows use `npx.cmd`. |
-| Chrome cannot find `manifest.json` | Select the **extension** folder that directly contains this file. Keep that folder in place. |
+| Chrome cannot find `manifest.json` | Choose the **extension** folder printed by the installer. Keep it in place. The copy in the downloaded **Chrome MCP Bridge Setup** folder is temporary. |
 | **Pair browser** is dimmed or still **Offline** | Check the helper first. On first use, paste the whole private line, including both braces. If already paired, open the original Chrome profile. |
 | **Connected** but no tools in Codex | Restart Codex and check its MCP server list with `/mcp` in the CLI. If **check** reports a configuration mismatch, rerun Step 1 under the same user account as Codex. |
 | **Resume control** appears | Click it when you want to allow control again. Start a new session. |
@@ -132,7 +132,7 @@ Run `claude mcp list`, look for **Connected**, reopen Claude Code and repeat the
 <details>
 <summary>Verify downloads, build from source or start at login</summary>
 
-- Download the setup ZIP, extension ZIP, helper TGZ and `SHA256SUMS` from the [v0.2.0 release](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.0). From the download folder run `shasum -a 256 -c SHA256SUMS` on Mac or `sha256sum -c SHA256SUMS` on Linux. In PowerShell run `Get-FileHash .\chrome-mcp-bridge-*0.2.0.* -Algorithm SHA256 | Format-List Path,Hash` and compare each of the three hashes with `SHA256SUMS`.
+- Download `chrome-mcp-bridge-setup-0.2.0.zip`, `chrome-mcp-bridge-extension-0.2.0.zip`, `chrome-mcp-bridge-0.2.0.tgz` and `SHA256SUMS` from the [v0.2.0 release](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.0). From the download folder run `shasum -a 256 -c SHA256SUMS` on Mac or `sha256sum -c SHA256SUMS` on Linux. In PowerShell run `Get-FileHash .\chrome-mcp-bridge-*0.2.0.* -Algorithm SHA256 | Format-List Path,Hash` and compare each of the three hashes with `SHA256SUMS`.
 - For a source build, use pnpm 11.25.0 and the system `zip` command. Run `pnpm install --frozen-lockfile` and `pnpm package:preview` in the repository root. Use `./release/chrome-mcp-bridge-0.2.0.tgz` in place of the download URL in Step 1.
 - To launch the helper when you sign in on macOS, run `node "$HOME/.chrome-mcp-bridge-cli/bridge.mjs" setup --start-on-login`. To turn this off use `--disable-start-on-login` instead. Keep setup output private.
 

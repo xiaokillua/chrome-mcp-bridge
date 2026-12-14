@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+test('installer rolls back partial updates, preserves edits and keeps the helper independent of its source', async t => {
+  const scratch = mkdtempSync(join(tmpdir(), 'Bridge setup 测试 '));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const variable = process.platform === 'win32' ? 'USERPROFILE' : 'HOME';
+  const old = process.env[variable];
+  process.env[variable] = scratch;
+  t.after(() => { if (old === undefined) delete process.env[variable]; else process.env[variable] = old; });
+  const { installRelease, installedCli, extensionFolder } = await import('../dist/install.js');
+  assert.equal(installedCli, join(scratch, '.chrome-mcp-bridge-cli', 'bridge.mjs'));
+  assert.equal(extensionFolder, join(scratch, 'Chrome MCP Bridge', 'extension'));
+  const source = join(scratch, 'setup');
+  const cli = join(source, 'cli.mjs');
+  const marker = '// Chrome MCP Bridge standalone release ';
+  mkdirSync(join(source, 'extension'), { recursive: true });
+  const release = version => {
+    writeFileSync(cli, marker + version);
+    writeFileSync(join(source, 'NOTICES.txt'), 'Notices ' + version);
+    writeFileSync(join(source, 'extension', 'manifest.json'), JSON.stringify({ version }));
+  };
+  const read = path => readFileSync(path, 'utf8');
+  const failure = () => { throw new Error('configuration conflict'); };
+  release('1');
+  assert.throws(() => installRelease(cli, failure), /configuration conflict/);
+  assert.equal(existsSync(installedCli), false);
+  assert.equal(existsSync(extensionFolder), false);
+  assert.equal(installRelease(cli, updated => updated), true);
+  assert.equal(installRelease(cli, updated => updated), false);
+  release('2');
+  assert.throws(() => installRelease(cli, failure), /configuration conflict/);
+  assert.equal(read(installedCli), marker + '1');
+  assert.equal(JSON.parse(read(join(extensionFolder, 'manifest.json'))).version, '1');
+  const local = join(extensionFolder, 'custom.txt');
+  writeFileSync(local, 'personal changes');
+  assert.throws(() => installRelease(cli, () => {}), /different files/);
+  assert.equal(read(local), 'personal changes');
+  assert.equal(read(installedCli), marker + '1');
+  rmSync(local);
+  assert.equal(installRelease(cli, updated => updated), true);
+  rmSync(source, { recursive: true });
+  assert.equal(read(installedCli), marker + '2');
+  assert.equal(JSON.parse(read(join(extensionFolder, 'manifest.json'))).version, '2');
+});
