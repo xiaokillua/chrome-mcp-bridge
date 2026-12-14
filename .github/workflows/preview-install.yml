@@ -2,18 +2,65 @@ name: Preview installation
 
 on:
   workflow_dispatch:
+    inputs:
+      published:
+        description: Test the release URL in the guide instead of a local build
+        type: boolean
+        default: false
   push:
     paths:
       - '.github/workflows/preview-install.yml'
       - 'docs/INSTALL*.md'
       - 'scripts/codex-fixture.mjs'
+      - 'scripts/package-preview.mjs'
+      - 'scripts/launchers/*'
       - 'scripts/test-preview-install.mjs'
+      - 'apps/bridge/src/*.ts'
+      - 'apps/extension/public/manifest.json'
+      - 'apps/extension/src/popup.tsx'
 
 permissions:
   contents: read
 
 jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - if: ${{ !inputs.published }}
+        uses: pnpm/action-setup@v6
+      - if: ${{ !inputs.published }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - name: Build candidate from this commit
+        if: ${{ !inputs.published }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm package:preview
+      - name: Fetch the public release for verification
+        if: inputs.published
+        run: |
+          mkdir -p release
+          cd release
+          version=$(node -p "require('../package.json').version")
+          release="https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v$version"
+          curl -fsSLO "$release/SHA256SUMS"
+          curl -fsSLO "$release/chrome-mcp-bridge-$version.tgz"
+          curl -fsSLO "$release/chrome-mcp-bridge-extension-$version.zip"
+          curl -fsSLO "$release/chrome-mcp-bridge-setup-$version.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: preview-install-packages
+          path: release/
+          if-no-files-found: error
+
   install:
+    needs: package
     strategy:
       fail-fast: false
       matrix:
@@ -33,19 +80,19 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      - uses: actions/download-artifact@v8
+        with:
+          name: preview-install-packages
+          path: release
       - name: Install browser test dependencies
         shell: bash
         run: npm install --no-save --ignore-scripts --package-lock=false
-      - name: Download the published preview extension and Codex CLI
+      - name: Download Codex CLI
         shell: bash
         env:
           CODEX_BINARY_NAME: ${{ matrix.codex }}
         run: |
-          mkdir -p "$RUNNER_TEMP/install-check"
-          cd "$RUNNER_TEMP/install-check"
-          release=https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.1.0
-          curl -fsSLO "$release/chrome-mcp-bridge-extension-0.1.0.zip"
-          curl -fsSLO "$release/SHA256SUMS"
+          cd "$RUNNER_TEMP"
           codex_release=https://github.com/openai/codex/releases/download/rust-v0.154.0
           case "$RUNNER_OS" in
             Linux)
@@ -56,7 +103,8 @@ jobs:
               ;;
           esac
           chmod +x "$CODEX_BINARY_NAME"
-      - name: Install and open a page
+      - name: Install twice, pair, restart and open a page
         env:
-          CODEX_BINARY_NAME: ${{ matrix.codex }}
+          CHROME_MCP_TEST_CODEX: ${{ runner.temp }}/${{ matrix.codex }}
+          CHROME_MCP_TEST_PUBLISHED: ${{ inputs.published }}
         run: node scripts/test-preview-install.mjs

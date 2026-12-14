@@ -3,7 +3,7 @@
   "name": "io.github.xiaokillua/chrome-mcp-bridge",
   "title": "Chrome MCP Bridge",
   "description": "Read, scroll, fill forms and inspect developer diagnostics in assigned Chrome tabs.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "repository": {
     "url": "https://github.com/xiaokillua/chrome-mcp-bridge",
     "source": "github"

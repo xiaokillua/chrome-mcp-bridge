@@ -1,10 +1,16 @@
 {
   "name": "@chrome-mcp-bridge/bridge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "engines": { "node": ">=24" },
-  "bin": { "chrome-mcp-bridge": "dist/cli.js" },
-  "files": ["dist"],
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "chrome-mcp-bridge": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -13,6 +19,7 @@
   "dependencies": {
     "@chrome-mcp-bridge/core": "workspace:*",
     "@modelcontextprotocol/server": "2.4.0",
+    "smol-toml": "1.9.1",
     "ws": "8.23.1"
   },
   "devDependencies": {

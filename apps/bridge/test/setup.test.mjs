@@ -42,6 +42,10 @@ test('rerunning setup preserves revoked trust and invalid rotation leaves the br
     /configured port cannot change/u);
   const pidAfter = (await command('start')).match(/PID (\d+)/u)?.[1];
   assert.equal(pidAfter, pidBefore);
+  const restartedPid = (await command('restart')).match(/PID (\d+)/u)?.[1];
+  assert.ok(restartedPid);
+  assert.notEqual(restartedPid, pidBefore, 'restart must not reuse the closing helper');
+  assert.ok((await command('start')).includes('PID ' + restartedPid + ')'));
   await assert.rejects(() => command('setup', '--client', 'codex', '--scopes', 'write'), /Include read/u);
   const restored = JSON.parse(await command('setup', '--client', 'codex', '--json'));
   assert.equal(restored.clients[0].id, 'codex');

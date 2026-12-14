@@ -201,7 +201,7 @@ async function runCli(args) {
 }
 
 async function connect(config) {
-  const client = new Client({ name: config.label, version: '0.1.0' });
+  const client = new Client({ name: config.label, version: '0.2.0' });
   clients.push(client);
   const transport = new StdioClientTransport({
     command: process.execPath,

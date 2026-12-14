@@ -4,8 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
-// Exercise the installed client's actual MCP host without invoking a model.
-export async function connectCodexFixture({ executable, directory, origin, config }) {
+export async function prepareCodexFixture(directory, origin, config = '') {
   const codexDirectory = join(directory, 'isolated-codex');
   await mkdir(codexDirectory, { mode: 0o700 });
   await writeFile(join(codexDirectory, 'config.toml'), `
@@ -26,7 +25,13 @@ requires_openai_auth = false
 
 ${config}
 `, { mode: 0o600 });
+  return codexDirectory;
+}
 
+// Exercise the installed client's actual MCP host without invoking a model.
+// Installation tests supply an existing profile so Codex reads the installer's file unchanged.
+export async function connectCodexFixture({ executable, directory, origin, config, installedProfile }) {
+  const codexDirectory = installedProfile ?? await prepareCodexFixture(directory, origin, config);
   const child = spawn(executable, ['app-server', '--stdio'], {
     cwd: directory,
     env: {

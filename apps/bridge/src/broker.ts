@@ -262,6 +262,11 @@ export async function runBroker(directory: string) {
   });
 
   async function handleHttp(request: IncomingMessage, response: ServerResponse) {
+    if (shuttingDown) {
+      response.setHeader('Connection', 'close');
+      jsonResponse(response, 503, { error: { code: 'bridge_offline', message: 'The bridge is stopping.' } });
+      return;
+    }
     if (request.headers.host !== `127.0.0.1:${initial.port}` || request.headers.origin !== undefined) {
       jsonResponse(response, 403, { error: { code: 'forbidden', message: 'Invalid bridge request origin.' } });
       return;
@@ -281,6 +286,7 @@ export async function runBroker(directory: string) {
       return;
     }
     if (admin && request.method === 'POST' && request.url === '/stop') {
+      response.setHeader('Connection', 'close');
       jsonResponse(response, 200, { result: { stopped: true } });
       stop();
       return;

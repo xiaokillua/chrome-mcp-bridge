@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chrome MCP Bridge",
   "description": "Connect AI tools to browser tabs you assign, with local pairing and visible controls.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minimum_chrome_version": "125",
   "permissions": ["activeTab", "tabs", "storage", "debugger", "alarms", "webNavigation"],
   "host_permissions": ["http://127.0.0.1/*"],

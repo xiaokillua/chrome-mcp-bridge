@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { BridgeError, createToolServer, parseToolCall } from '@chrome-mcp-bridge/core';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
+import { codexConfigured, configureCodex } from './codex.js';
+import { extensionFolder, installRelease, installedCli } from './install.js';
 import { runBroker } from './broker.js';
 import { configHome, editConfig, gatewayUrl, makeConfig, newToken, readConfig, scopes, tokenMatches, type Client, type Config, type Scope } from './config.js';
 import { setLaunchAtLogin } from './login.js';
@@ -14,6 +16,9 @@ const home = configHome();
 const defaultPort = 39831;
 const help = `chrome-mcp-bridge <command>
 
+  install                 Install the packaged helper and extension files, and configure Codex
+  check                   Explain the local Chrome and Codex connection status
+  restart                 Restart the helper and release current tab assignments
   setup                   Create credentials, start the bridge and print MCP configuration
   doctor                  Show local bridge, Chrome extension and remote gateway connection status
   start                   Start the shared background program
@@ -76,6 +81,9 @@ async function rpc(config: Config, path: string, token: string, request?: Args, 
     method: request ? 'POST' : 'GET',
     headers: {
       authorization: `Bearer ${token}`,
+      // Never reuse the old daemon's socket when probing a restart, including
+      // upgrades from 0.1.0 which can briefly serve /status after /stop.
+      ...(path === 'rpc' ? {} : { connection: 'close' }),
       ...(request ? { 'content-type': 'application/json' } : {}),
     },
     ...(request ? { body: JSON.stringify(request) } : {}),
@@ -99,10 +107,10 @@ async function status(config: Config): Promise<Status | undefined> {
   }
 }
 
-async function start(config: Config): Promise<Status> {
+async function start(config: Config, executable = entrypoint): Promise<Status> {
   const existing = await status(config);
   if (existing) return existing;
-  const child = spawn(process.execPath, [entrypoint, 'foreground'], {
+  const child = spawn(process.execPath, [executable, 'foreground'], {
     detached: true,
     stdio: 'ignore',
     env: { ...process.env, CHROME_MCP_BRIDGE_HOME: home },
@@ -129,10 +137,10 @@ async function stop(config: Config): Promise<boolean> {
   throw new Error('The bridge did not stop in time.');
 }
 
-function configForClient(client: Client) {
+function configForClient(client: Client, executable = entrypoint) {
   return {
     command: process.execPath,
-    args: [entrypoint, 'mcp'],
+    args: [executable, 'mcp'],
     env: {
       CHROME_MCP_BRIDGE_HOME: home,
       CHROME_MCP_CLIENT_TOKEN: client.token,
@@ -140,8 +148,8 @@ function configForClient(client: Client) {
   };
 }
 
-function tomlClient(client: Client): string {
-  const config = configForClient(client);
+function tomlClient(client: Client, executable = entrypoint): string {
+  const config = configForClient(client, executable);
   return [
     '[mcp_servers.chrome-mcp-bridge]',
     `command = ${JSON.stringify(config.command)}`,
@@ -240,14 +248,84 @@ async function setup(argv: string[]) {
   console.log('\nKeep the pairing and client credentials private.');
 }
 
+async function install(argv: string[]) {
+  const options = parseSetupOptions(argv);
+  const clientId = options.client ?? 'codex';
+  if (Object.keys(options).some(key => !['port', 'client'].includes(key)) ||
+      !['codex', 'claude-code'].includes(clientId)) {
+    throw new Error('Use install [--client codex|claude-code] [--port <port>]. Use setup for advanced options.');
+  }
+  if (Number(process.versions.node.split('.')[0]) < 24) throw new Error('Install Node.js 24 or newer first.');
+  const port = options.port === undefined ? defaultPort : Number(options.port);
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Choose a port between 1024 and 65535.');
+
+  const { updated, result, config } = installRelease(entrypoint, updated => {
+    let result: ReturnType<typeof configureCodex> | undefined;
+    const config = editConfig(previous => {
+      if (previous && options.port && port !== previous.port) throw new Error('The configured port cannot change.');
+      const next = previous ?? makeConfig(port);
+      let client = next.clients.find(item => item.id === clientId);
+      if (!client) {
+        if (previous && !options.client) {
+          throw new Error('Codex access is missing or was revoked. To explicitly authorize it, rerun install with --client codex.');
+        }
+        client = { id: clientId, label: labelFor(clientId), token: newToken(), scopes: [...scopes] };
+        next.clients.push(client);
+      }
+      if (clientId === 'codex') result = configureCodex(tomlClient(client, installedCli));
+      return next;
+    }, home);
+    return { updated, result, config };
+  });
+  if (result) {
+    console.log(`Codex configuration ${result.changed ? 'saved' : 'already up to date'}: ${result.path}`);
+    if (result.backup) console.log('Private backup: ' + result.backup);
+  }
+  if (updated) await stop(config);
+  const state = await start(config, installedCli);
+  console.log('Local helper running. Extension folder:');
+  console.log(extensionFolder);
+  if (!config.extensionId) {
+    console.log('\n1. In Chrome open chrome://extensions, enable Developer mode and click Load unpacked.');
+    console.log('2. Select the extension folder above. Open Chrome MCP Bridge from the puzzle icon.');
+    console.log('3. Paste this private line into Setup string and click Pair browser:');
+    console.log(JSON.stringify({ port: config.port, token: config.pairToken }));
+  } else {
+    console.log('Existing pairing kept. Use the original extension folder and click Reload in chrome://extensions after an update.');
+    if (!state.extension) console.log('Open the paired Chrome profile and wait for Connected.');
+  }
+  console.log(clientId === 'codex'
+    ? '\nOnce Connected, restart Codex. Try: Use Chrome MCP Bridge to open https://example.com and tell me its title.'
+    : '\nFinish adding the server to Claude Code as shown in the installation guide.');
+}
+
+async function check(config: Config) {
+  const running = await status(config);
+  const codex = config.clients.find(({ id }) => id === 'codex');
+  const ready = codex && (codexConfigured(tomlClient(codex)) || codexConfigured(tomlClient(codex, installedCli)));
+  console.log('Helper: ' + (running ? 'running' : 'stopped — run restart.'));
+  console.log('Chrome: ' + (!running ? 'unknown until the helper starts.'
+    : !running.extension ? 'offline — open the paired profile or finish pairing in the extension.'
+    : running.paused ? 'paused — click Resume control in the extension when ready.'
+    : 'connected'));
+  console.log('Codex: ' + (ready ? 'configuration matches' : !codex ? 'not authorized' : 'configuration missing or changed — rerun the install command.'));
+  if (config.gateway && !config.remoteDisabled) console.log('Gateway: ' + (running?.gateway ? 'connected' : 'offline'));
+  if (running?.extension && !running.paused && ready) {
+    console.log('Ready for local Codex. Try asking for the title of https://example.com in a new Chrome tab.');
+  } else {
+    process.exitCode = 1;
+  }
+}
+
 async function main(argv: string[]) {
   const [command, ...args] = argv;
+  if (command === 'install') return install(args);
   if (command === 'setup') return setup(args);
   if (!command || command === '--help' || command === '-h' || command === 'help') {
     console.log(help);
     return;
   }
-  if (!['doctor', 'start', 'stop', 'mcp', 'foreground'].includes(command) || args.length) {
+  if (!['doctor', 'check', 'restart', 'start', 'stop', 'mcp', 'foreground'].includes(command) || args.length) {
     throw new Error('Unknown command or arguments. Run with --help.');
   }
   let config: Config;
@@ -255,13 +333,17 @@ async function main(argv: string[]) {
     config = readConfig(home);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-    throw new Error('Run chrome-mcp-bridge setup first.');
+    throw new Error('Run the installation command in the setup guide first.');
   }
   if (command === 'foreground') {
     await runBroker(home);
-  } else if (command === 'start') {
+  } else if (command === 'check') {
+    await check(config);
+  } else if (command === 'restart' || command === 'start') {
+    if (command === 'restart') await stop(config);
     const running = await start(config);
     console.log(`Bridge running on 127.0.0.1:${config.port} (PID ${running.pid}).`);
+    if (command === 'restart') console.log('Allow Chrome a few seconds to reconnect. Open a new session and reassign any existing tabs.');
   } else if (command === 'stop') {
     console.log(await stop(config) ? 'Bridge stopped.' : 'Bridge is already stopped.');
   } else if (command === 'doctor') {
