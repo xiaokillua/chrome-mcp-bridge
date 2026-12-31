@@ -24,7 +24,7 @@ Look for **Example Domain**. The bridge assigns new tabs to that session. For a 
 
 ## How many tokens did it use?
 
-In the [December 31 live Reddit test](#live-reddit-test-in-chrome), Chrome MCP Bridge used **91,314 tokens in 18.23 s** and Computer Use used **132,337 in 31.22 s**. Both completed the task. Reddit challenged the Google Chrome DevTools MCP session, so we have no three-way ranking. The earlier [53.8% reduction](#reddit-token-comparison) covers tool responses alone.
+In the [live Reddit test](#live-reddit-test-in-chrome), the same model finished the task with **91,314 tokens in 18.23 s** using Chrome MCP Bridge, **132,337 in 31.22 s** using Computer Use and **161,250 in 23.99 s** using Google Chrome DevTools MCP. The earlier [53.8% reduction](#reddit-token-comparison) covers tool responses alone.
 
 ## Connection and usage results
 
@@ -83,16 +83,19 @@ On December 31, 2026, we asked `gpt-6.3-astra` at `medium` reasoning effort to r
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Chrome MCP Bridge v0.1.0 | Completed | **91,314** | 83,261 | 7,678 | 375 | **18.23 s** |
 | Computer Use | Completed | **132,337** | 112,127 | 19,665 | 545 | **31.22 s** |
-| [Google Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) v1.17.0 | Blocked by Reddit | 80,956 | 78,477 | 2,134 | 345 | 16.52 s |
+| [Google Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) v1.17.0 | Completed | **161,250** | 117,226 | 43,648 | 376 | **23.99 s** |
 
-**The bridge used 41,023 fewer tokens (31.0%) and finished 12.99 s sooner (41.6%)** in the two completed runs. Both went from 0 to 670 px, found a question about choosing a TOCFL exam level and reported speaking practice suggestions from the comments. Reddit required human verification on the homepage and blocked access to the discussion in the Google run. The model could read neither the feed nor the comments. Its numbers measure only the failed attempt.
+In this run, Chrome MCP Bridge used **69,936 fewer tokens (43.4%)** and finished **5.76 s sooner (24.0%)** than Google Chrome DevTools MCP. Compared with Computer Use, it used **41,023 fewer tokens (31.0%)** and finished **12.99 s sooner (41.6%)**.
+
+All three scrolled from 0 to 670 px and read the post and comments. The bridge and Computer Use reported a question about choosing a TOCFL exam level. Google saw a question about uneven flooring. All three found the suggestion to practice speaking with Pimsleur.
 
 <details>
 <summary>How we measured the turns and handled retries</summary>
 
-- The bridge used the existing paired installation, and Computer Use used the same Chrome profile. Google used a separate temporary profile. Access, recommendations and cache hits can vary. This single comparison cannot predict costs or establish why Reddit blocked one session.
+- The bridge used the existing v0.1.0 installation and shared a Chrome profile with Computer Use. Google used a separate profile. Live feeds, browser state, input size, cache hits and network latency varied. One run per tool cannot predict future savings or billing.
 - Each row took three model tool calls. A local adapter grouped live MCP actions into homepage, scroll and post observations. The bridge returned two viewport snapshots and a document snapshot. Google used `take_snapshot` after navigation and a scroll via `evaluate_script`. Computer Use ran through its native Chrome interface with an accessibility tree and selected text. The task was the same, and instructions varied by interface.
-- The first Computer Use attempt scrolled to 12,777 px. It took five calls, 204,647 tokens and 31.66 s. We repeated it with a viewport coordinate and verified the position before comparing results.
+- The first Google attempt reached a human verification prompt and could not read the post (three calls, 80,956 tokens, 16.52 s). We connected the same MCP server version to another temporary Chrome profile with access to Reddit, then started a new turn from the homepage.
+- The first Computer Use attempt scrolled to 12,777 px. It took five calls, 204,647 tokens and 31.66 s. We repeated it with a viewport coordinate. The table includes one completed turn per tool with a verified 670 px scroll. Both earlier attempts are in the data file.
 - [Recorded counters and task](docs/benchmarks/reddit-2026-12-31.json) come from Codex's cumulative `turn_token_usage` and `task_complete.duration_ms`. Totals include cached and uncached input, tool exchanges, reported reasoning and the final answer. Timing includes tool waits and excludes setup. Every run was live. The earlier response-only, replay and two-tool results below are separate experiments.
 
 </details>

@@ -24,7 +24,7 @@
 
 ## 实际用了多少 token？
 
-在 [12 月 31 日的 Reddit 实测](#chrome-里的-reddit-实时测试)中，Chrome MCP Bridge 用了 **91,314 tokens、18.23 秒**，Computer Use 用了 **132,337 tokens、31.22 秒**。两者都完成了任务。Google Chrome DevTools MCP 遇到 Reddit 人机验证，无法做三方排名。此前的 [53.8% 降幅](#reddit-token-实测)只统计工具返回内容。
+在[这次 Reddit 实测](#chrome-里的-reddit-实时测试)中，同一个模型使用 Chrome MCP Bridge 完成任务用了 **91,314 tokens、18.23 秒**，Computer Use 用了 **132,337 tokens、31.22 秒**，Google Chrome DevTools MCP 用了 **161,250 tokens、23.99 秒**。此前的 [53.8% 降幅](#reddit-token-实测)只统计工具返回内容。
 
 ## 连接与使用实测
 
@@ -83,16 +83,19 @@ Mac 上还做了[旧版升级测试](https://github.com/xiaokillua/chrome-mcp-br
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Chrome MCP Bridge v0.1.0 | 完成 | **91,314** | 83,261 | 7,678 | 375 | **18.23 秒** |
 | Computer Use | 完成 | **132,337** | 112,127 | 19,665 | 545 | **31.22 秒** |
-| [Google Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) v1.17.0 | Reddit 拦截 | 80,956 | 78,477 | 2,134 | 345 | 16.52 秒 |
+| [Google Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) v1.17.0 | 完成 | **161,250** | 117,226 | 43,648 | 376 | **23.99 秒** |
 
-在完成任务的两轮中，**Bridge 少用 41,023 tokens（31.0%），快 12.99 秒（41.6%）**。两边都从 0 滚到 670 像素，读到了关于华语文能力测验（TOCFL）选级的问题，也从评论里找到了口语练习建议。Google 那轮首页要求人机验证，指定帖子也被 Reddit 的网络安全系统拦截，没读到信息流和评论。表中记录的是这次失败尝试的用量和耗时。
+本次 Chrome MCP Bridge 比 Google Chrome DevTools MCP **少用 69,936 tokens（43.4%），快 5.76 秒（24.0%）**。相比 Computer Use，Bridge **少用 41,023 tokens（31.0%），快 12.99 秒（41.6%）**。
+
+三组都从 0 滚到 670 像素，读到了指定帖子的正文和评论。Bridge 和 Computer Use 在信息流中看到了华语文能力测验（TOCFL）选级问题，Google 读到的是木地板不平整的问题。三组都找到了评论里用 Pimsleur 练口语的建议。
 
 <details>
 <summary>测量方法和重测记录</summary>
 
-- Bridge 使用已配对的版本，与 Computer Use 共用同一个 Chrome 用户配置。Google 使用独立临时配置。访问状态、推荐内容和缓存命中都会影响结果。单次对照无法推算费用，也无法确定 Reddit 拦截的原因。
+- Bridge 使用已配对的 v0.1.0，与 Computer Use 共用同一个 Chrome 用户配置。Google 使用独立配置。实时信息流、浏览器状态、输入长度、缓存命中和网络延迟都有差异。每组只有一轮有效结果，无法据此预测以后的节省比例或账单。
 - 表中每轮模型都调用了 3 次工具。两组 MCP 由本地脚本把实际操作分成首页、滚动、帖子三步，自动返回实时结果。Bridge 先后使用两次视口快照和一次文档快照。Google 用 `evaluate_script` 滚动，并在每一步用 `take_snapshot` 读取页面。Computer Use 通过原生 Chrome 接口读取可访问性树和筛选后的文本。三组任务相同，操作说明按工具调整。
-- Computer Use 首次尝试滚到了 12,777 像素，调用 5 次，使用 204,647 tokens、31.66 秒。改用视口内的坐标重新测试，核对滚动位置后再参与对比。
+- Google 首次尝试遇到人机验证，未能读到帖子，调用 3 次，使用 80,956 tokens、16.52 秒。随后用同版本的 MCP 连接另一个能访问 Reddit 的临时 Chrome 配置，在新回合里从首页重新开始。
+- Computer Use 首次尝试滚到了 12,777 像素，调用 5 次，使用 204,647 tokens、31.66 秒。随后改用视口内的坐标重测。表中各取一轮确认滚动 670 像素且完成任务的结果，数据文件保留两次未达标的尝试。
 - [原始计数和任务说明](docs/benchmarks/reddit-2026-12-31.json)取自 Codex 整轮累计的 `turn_token_usage` 和 `task_complete.duration_ms`。总量包含缓存和未缓存输入、工具调用与返回、系统记录的推理和最终回答。计时包含等待工具的时间，不含环境准备。本次全部实时运行，与下方早期的工具返回内容统计、回放和双工具实测分开记录。
 
 </details>
