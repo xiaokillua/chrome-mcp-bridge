@@ -1,6 +1,6 @@
 # Chrome MCP Bridge
 
-[**下载 v0.2.0 一键安装包**](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-setup-0.2.0.zip) · [新手图文教程](docs/INSTALL.zh-CN.md) · [实测结果](#连接与使用实测) · [English](README.md)
+[**下载 v0.2.1 一键安装包**](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.1/chrome-mcp-bridge-setup-0.2.1.zip) · [新手图文教程](docs/INSTALL.zh-CN.md) · [实测结果](#连接与使用实测) · [English](README.md)
 
 让 Codex 或其他 MCP 客户端使用你指定的 Chrome 标签页。比如请它修改资料、滚动右侧面板找到「保存」，再核对新内容。它也可以读取网页、查看控制台消息和请求耗时。
 
@@ -12,7 +12,7 @@
 
 准备好桌面版 Chrome 125 或更高版本、[Node.js 24 或更高版本](https://nodejs.org/en/download) 和 Codex。安装器会准备扩展文件并自动配置 Codex，修改已有配置前会先备份。
 
-1. [下载安装包并解压](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-setup-0.2.0.zip)。Windows 双击 **Install.cmd**，Mac 双击 **Install.command**。Linux 在解压目录运行 `sh Install.command`。也可以[复制一条命令安装](docs/INSTALL.zh-CN.md#1-安装并自动配置-codex)。
+1. [下载安装包并解压](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.1/chrome-mcp-bridge-setup-0.2.1.zip)。Windows 双击 **Install.cmd**，Mac 双击 **Install.command**。Linux 在解压目录运行 `sh Install.command`。也可以[复制一条命令安装](docs/INSTALL.zh-CN.md#1-安装并自动配置-codex)。
 2. 在 Chrome 地址栏打开 `chrome://extensions`，开启「开发者模式」，点击「加载已解压的扩展程序」，选择安装器显示的文件夹。点拼图图标打开 **Chrome MCP Bridge**，粘贴私有配对信息，点击 **Pair browser**。[查看配对截图](docs/INSTALL.zh-CN.md#3-配对-chrome)
 3. 看到 **Connected** 后，完全退出并重新打开 Codex，在新对话里试试这句话。
 
@@ -20,7 +20,7 @@
 
 收到 **Example Domain** 就表示连通了。AI 新开的标签页会自动分配给当前会话。要让它操作已打开的页面，请在扩展里选中会话和标签页，再点 **Assign selected tab**。同一个 Chrome 配置下的标签页仍共享登录状态。
 
-[检查连接或重启](docs/INSTALL.zh-CN.md#检查连接或重启助手) · [从 v0.1.0 升级](docs/INSTALL.zh-CN.md#更新已有安装) · [Claude Code](docs/INSTALL.zh-CN.md#其他-ai-客户端) · [自托管](apps/gateway/README.md) · [全部下载](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.0)
+[检查连接或重启](docs/INSTALL.zh-CN.md#检查连接或重启助手) · [从 v0.1.0 升级](docs/INSTALL.zh-CN.md#更新已有安装) · [Claude Code](docs/INSTALL.zh-CN.md#其他-ai-客户端) · [自托管](apps/gateway/README.md) · [全部下载](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.1)
 
 ## 实际用了多少 token？
 

@@ -10,20 +10,20 @@
 
 下面两种方法**任选一种**，安装的内容相同。
 
-**下载后双击安装**　[点击下载一键安装包 ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-setup-0.2.0.zip)。请完整解压，再打开 **Chrome MCP Bridge Setup** 文件夹。Windows 双击 **Install.cmd**，Mac 双击 **Install.command**。如果系统拦下了未签名的启动脚本，请用下面的命令。Linux 可直接用下面的命令，或在解压目录运行 `sh Install.command`。
+**下载后双击安装**　[点击下载一键安装包 ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.1/chrome-mcp-bridge-setup-0.2.1.zip)。请完整解压，再打开 **Chrome MCP Bridge Setup** 文件夹。Windows 双击 **Install.cmd**，Mac 双击 **Install.command**。如果系统拦下了未签名的启动脚本，请用下面的命令。Linux 可直接用下面的命令，或在解压目录运行 `sh Install.command`。
 
 **或复制一条命令**　已经运行安装程序的用户请跳过下面的命令。
 
 **Mac 或 Linux**　打开「终端」。Mac 上按 **Command + 空格**，输入「终端」并回车。复制下面这一行，粘贴后按回车。
 
 ```sh
-npx --yes https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-0.2.0.tgz install
+npx --yes https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.1/chrome-mcp-bridge-0.2.1.tgz install
 ```
 
 **Windows**　在开始菜单搜索并打开 **PowerShell**，复制下面这一行，粘贴后按回车。
 
 ```powershell
-npx.cmd --yes https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-0.2.0.tgz install
+npx.cmd --yes https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.1/chrome-mcp-bridge-0.2.1.tgz install
 ```
 
 Windows 终端安装可能要等一两分钟。等到出现 **Local helper running**，先别关窗口。接下来要用到扩展文件夹路径和以 `{"port":` 开头的一整行配对信息。请保密，不要把这一行或窗口截图发给别人。
@@ -132,8 +132,8 @@ node "$HOME/.chrome-mcp-bridge-cli/bridge.mjs" setup --client claude-code --json
 <details>
 <summary>校验下载、从源码构建或登录时自动启动</summary>
 
-- 从 [v0.2.0 发布页](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.0)下载 `chrome-mcp-bridge-setup-0.2.0.zip`、`chrome-mcp-bridge-extension-0.2.0.zip`、`chrome-mcp-bridge-0.2.0.tgz` 和 `SHA256SUMS`。在下载目录中，Mac 运行 `shasum -a 256 -c SHA256SUMS`，Linux 运行 `sha256sum -c SHA256SUMS`。Windows 在 PowerShell 里运行 `Get-FileHash .\chrome-mcp-bridge-*0.2.0.* -Algorithm SHA256 | Format-List Path,Hash`，把三个文件的哈希值逐一与 `SHA256SUMS` 对照。
-- 从源码构建需要 pnpm 11.25.0 和系统的 `zip` 命令。在仓库根目录依次执行 `pnpm install --frozen-lockfile` 和 `pnpm package:preview`。将第 1 步命令里的下载地址替换为 `./release/chrome-mcp-bridge-0.2.0.tgz` 就能安装本地构建的版本。
+- 从 [v0.2.1 发布页](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.1)下载 `chrome-mcp-bridge-setup-0.2.1.zip`、`chrome-mcp-bridge-extension-0.2.1.zip`、`chrome-mcp-bridge-0.2.1.tgz` 和 `SHA256SUMS`。在下载目录中，Mac 运行 `shasum -a 256 -c SHA256SUMS`，Linux 运行 `sha256sum -c SHA256SUMS`。Windows 在 PowerShell 里运行 `Get-FileHash .\chrome-mcp-bridge-*0.2.1.* -Algorithm SHA256 | Format-List Path,Hash`，把三个文件的哈希值逐一与 `SHA256SUMS` 对照。
+- 从源码构建需要 pnpm 11.25.0 和系统的 `zip` 命令。在仓库根目录依次执行 `pnpm install --frozen-lockfile` 和 `pnpm package:preview`。将第 1 步命令里的下载地址替换为 `./release/chrome-mcp-bridge-0.2.1.tgz` 就能安装本地构建的版本。
 - Mac 登录时自动启动助手，可运行 `node "$HOME/.chrome-mcp-bridge-cli/bridge.mjs" setup --start-on-login`。要取消，把最后的选项改为 `--disable-start-on-login`。请勿分享命令输出。
 
 </details>

@@ -1,6 +1,6 @@
 # Chrome MCP Bridge
 
-[**Download the v0.2.0 installer**](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-setup-0.2.0.zip) · [Step-by-step guide](docs/INSTALL.md) · [Test results](#validation) · [简体中文](README.zh-CN.md)
+[**Download the v0.2.1 installer**](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.1/chrome-mcp-bridge-setup-0.2.1.zip) · [Step-by-step guide](docs/INSTALL.md) · [Test results](#validation) · [简体中文](README.zh-CN.md)
 
 Give Codex or another MCP client access to the Chrome tabs you choose. Ask it to update a field, scroll the right panel to find **Save**, and check that the new value appears. It can also read pages and inspect console messages and request timings.
 
@@ -12,7 +12,7 @@ Give Codex or another MCP client access to the Chrome tabs you choose. Ask it to
 
 You need desktop Chrome 125+, [Node.js 24+](https://nodejs.org/en/download) and Codex. The local installer prepares the extension and configures Codex. It backs up existing settings before editing them.
 
-1. [Download and extract the setup ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-setup-0.2.0.zip). Open **Install.cmd** on Windows or **Install.command** on Mac. On Linux, run `sh Install.command` in the extracted folder. Prefer the terminal? [Install with one command](docs/INSTALL.md#1-install-and-configure-codex).
+1. [Download and extract the setup ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.1/chrome-mcp-bridge-setup-0.2.1.zip). Open **Install.cmd** on Windows or **Install.command** on Mac. On Linux, run `sh Install.command` in the extracted folder. Prefer the terminal? [Install with one command](docs/INSTALL.md#1-install-and-configure-codex).
 2. In `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select the folder printed by the installer. Open **Chrome MCP Bridge** from the puzzle icon, paste the private setup line and click **Pair browser**. [See the pairing screenshot](docs/INSTALL.md#3-pair-chrome).
 3. When Chrome says **Connected**, restart Codex and try this in a new chat.
 
@@ -20,7 +20,7 @@ You need desktop Chrome 125+, [Node.js 24+](https://nodejs.org/en/download) and 
 
 Look for **Example Domain**. The bridge assigns new tabs to that session. For a tab you already have open, select the session and tab in the extension and click **Assign selected tab**. Tabs in the same Chrome profile share cookies and sign-in state.
 
-[Check or restart](docs/INSTALL.md#check-or-restart-the-connection) · [Upgrade from v0.1.0](docs/INSTALL.md#update-an-existing-installation) · [Claude Code](docs/INSTALL.md#other-ai-clients) · [Self-hosting](apps/gateway/README.md) · [All downloads](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.0)
+[Check or restart](docs/INSTALL.md#check-or-restart-the-connection) · [Upgrade from v0.1.0](docs/INSTALL.md#update-an-existing-installation) · [Claude Code](docs/INSTALL.md#other-ai-clients) · [Self-hosting](apps/gateway/README.md) · [All downloads](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.1)
 
 ## How many tokens did it use?
 

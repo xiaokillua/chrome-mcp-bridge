@@ -10,20 +10,20 @@ Use the downloadable installer or paste one command. Both prepare the Chrome ext
 
 Choose **one** of the two methods below. Both install the same files.
 
-**Download and open** · [Get the setup ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-setup-0.2.0.zip). Extract the whole ZIP first. Open **Chrome MCP Bridge Setup**, then double-click **Install.cmd** on Windows or **Install.command** on Mac. If your computer blocks the unsigned launcher, use the command below. On Linux use the command, or run `sh Install.command` from the extracted folder.
+**Download and open** · [Get the setup ZIP](https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.1/chrome-mcp-bridge-setup-0.2.1.zip). Extract the whole ZIP first. Open **Chrome MCP Bridge Setup**, then double-click **Install.cmd** on Windows or **Install.command** on Mac. If your computer blocks the unsigned launcher, use the command below. On Linux use the command, or run `sh Install.command` from the extracted folder.
 
 **Or paste one command** · Skip this if the installer already opened.
 
 **Mac or Linux** · Open Terminal. On a Mac, press **Command + Space**, type **Terminal**, then press Enter. Paste the line below and press Enter.
 
 ```sh
-npx --yes https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-0.2.0.tgz install
+npx --yes https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.1/chrome-mcp-bridge-0.2.1.tgz install
 ```
 
 **Windows** · Open **PowerShell** from the Start menu. Paste this line and press Enter.
 
 ```powershell
-npx.cmd --yes https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.0/chrome-mcp-bridge-0.2.0.tgz install
+npx.cmd --yes https://github.com/xiaokillua/chrome-mcp-bridge/releases/download/v0.2.1/chrome-mcp-bridge-0.2.1.tgz install
 ```
 
 Wait for **Local helper running**. The terminal method may take a minute or two on Windows. Leave this window open. You will use the folder path and the private line starting with `{"port":` in the next steps. Do not share that line or a screenshot of this window.
@@ -132,8 +132,8 @@ Run `claude mcp list`, look for **Connected**, reopen Claude Code and repeat the
 <details>
 <summary>Verify downloads, build from source or start at login</summary>
 
-- Download `chrome-mcp-bridge-setup-0.2.0.zip`, `chrome-mcp-bridge-extension-0.2.0.zip`, `chrome-mcp-bridge-0.2.0.tgz` and `SHA256SUMS` from the [v0.2.0 release](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.0). From the download folder run `shasum -a 256 -c SHA256SUMS` on Mac or `sha256sum -c SHA256SUMS` on Linux. In PowerShell run `Get-FileHash .\chrome-mcp-bridge-*0.2.0.* -Algorithm SHA256 | Format-List Path,Hash` and compare each of the three hashes with `SHA256SUMS`.
-- For a source build, use pnpm 11.25.0 and the system `zip` command. Run `pnpm install --frozen-lockfile` and `pnpm package:preview` in the repository root. Use `./release/chrome-mcp-bridge-0.2.0.tgz` in place of the download URL in Step 1.
+- Download `chrome-mcp-bridge-setup-0.2.1.zip`, `chrome-mcp-bridge-extension-0.2.1.zip`, `chrome-mcp-bridge-0.2.1.tgz` and `SHA256SUMS` from the [v0.2.1 release](https://github.com/xiaokillua/chrome-mcp-bridge/releases/tag/v0.2.1). From the download folder run `shasum -a 256 -c SHA256SUMS` on Mac or `sha256sum -c SHA256SUMS` on Linux. In PowerShell run `Get-FileHash .\chrome-mcp-bridge-*0.2.1.* -Algorithm SHA256 | Format-List Path,Hash` and compare each of the three hashes with `SHA256SUMS`.
+- For a source build, use pnpm 11.25.0 and the system `zip` command. Run `pnpm install --frozen-lockfile` and `pnpm package:preview` in the repository root. Use `./release/chrome-mcp-bridge-0.2.1.tgz` in place of the download URL in Step 1.
 - To launch the helper when you sign in on macOS, run `node "$HOME/.chrome-mcp-bridge-cli/bridge.mjs" setup --start-on-login`. To turn this off use `--disable-start-on-login` instead. Keep setup output private.
 
 </details>
