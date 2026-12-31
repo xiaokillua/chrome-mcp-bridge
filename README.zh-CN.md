@@ -24,9 +24,13 @@
 
 ## 实际用了多少 token？
 
-在[一次同模型 Reddit 实时对比](#reddit-实时运行实测)中，Chrome MCP Bridge 和 Computer Use 整轮分别用了 **120,875 和 353,330 个 token**，耗时 **25.94 秒和 46.99 秒**。这次整轮少用 **65.8%**。另一次[只统计工具返回内容](#reddit-token-实测)的对比节省了 **53.8%**。两次测试均早于 v0.2.0，页面内容、缓存和调用次数会影响结果。
+在 [12 月 31 日的 Reddit 实测](#chrome-里的-reddit-实时测试)中，Chrome MCP Bridge 用了 **91,314 tokens、18.23 秒**，Computer Use 用了 **132,337 tokens、31.22 秒**。两者都完成了任务。Google Chrome DevTools MCP 遇到 Reddit 人机验证，无法做三方排名。此前的 [53.8% 降幅](#reddit-token-实测)只统计工具返回内容。
 
 ## 连接与使用实测
+
+### v0.2.1 补丁实测
+
+12 月 31 日的预览版内置 `ws` 8.23.4。候选包通过了[自动测试](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/52971288394)和 [Windows 11 ARM64、Windows Server 2025 x64、Ubuntu 24.04 x64 安装测试](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/52971288411)。在 Apple 芯片 Mac 上，Chrome 159 配对后重启助手成功重连，Codex 识别到 18 个工具并读到 **Example Domain**。另测从 v0.2.0 升级到 v0.2.1，配对信息和 Codex 设置都保留了。
 
 ### v0.2.0 安装实测
 
@@ -68,6 +72,28 @@ Mac 上还做了[旧版升级测试](https://github.com/xiaokillua/chrome-mcp-br
 | Ubuntu 24.04（x64） | 158.0.8127.36 | 识别出 18 个工具，在新标签页读到 **Example Domain**。 |
 
 自动化测试开启 Chrome「开发者模式」，用 Chrome 的测试接口选中解压后的文件夹，通过扩展弹窗配对，再将生成的设置写入全新的 Codex CLI 配置。测试直接调用浏览器工具，模型请求数为零。另一次桌面核对在 Windows 11 和 Ubuntu 上打开了原生文件夹选择器，托管桌面的自动化停在确认文件夹这一步。 [通过的安装测试](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46895066105) · [原生选择器核对](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46893967041)
+
+</details>
+
+## Chrome 里的 Reddit 实时测试
+
+2026 年 12 月 31 日，用同一个模型 `gpt-6.3-astra` 和 `medium` 推理档位，分别在全新的 Codex 回合中实时打开 Reddit 首页，向下滚动 670 像素，再阅读[同一篇关于粤语使用者学普通话的帖子](https://www.reddit.com/r/ChineseLanguage/comments/1yaitsl/duolingo_to_learn_mandarin_as_a_cantonese_speaker/)。每轮要求用 100–180 个中文字给出首页标题、滚动后看到的一个话题、帖子摘要和评论中的两条建议。
+
+| 工具 | 结果 | 整轮 tokens | 缓存输入 | 未缓存输入 | 输出 | 耗时 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Chrome MCP Bridge v0.1.0 | 完成 | **91,314** | 83,261 | 7,678 | 375 | **18.23 秒** |
+| Computer Use | 完成 | **132,337** | 112,127 | 19,665 | 545 | **31.22 秒** |
+| [Google Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) v1.17.0 | Reddit 拦截 | 80,956 | 78,477 | 2,134 | 345 | 16.52 秒 |
+
+在完成任务的两轮中，**Bridge 少用 41,023 tokens（31.0%），快 12.99 秒（41.6%）**。两边都从 0 滚到 670 像素，读到了关于华语文能力测验（TOCFL）选级的问题，也从评论里找到了口语练习建议。Google 那轮首页要求人机验证，指定帖子也被 Reddit 的网络安全系统拦截，没读到信息流和评论。表中记录的是这次失败尝试的用量和耗时。
+
+<details>
+<summary>测量方法和重测记录</summary>
+
+- Bridge 使用已配对的版本，与 Computer Use 共用同一个 Chrome 用户配置。Google 使用独立临时配置。访问状态、推荐内容和缓存命中都会影响结果。单次对照无法推算费用，也无法确定 Reddit 拦截的原因。
+- 表中每轮模型都调用了 3 次工具。两组 MCP 由本地脚本把实际操作分成首页、滚动、帖子三步，自动返回实时结果。Bridge 先后使用两次视口快照和一次文档快照。Google 用 `evaluate_script` 滚动，并在每一步用 `take_snapshot` 读取页面。Computer Use 通过原生 Chrome 接口读取可访问性树和筛选后的文本。三组任务相同，操作说明按工具调整。
+- Computer Use 首次尝试滚到了 12,777 像素，调用 5 次，使用 204,647 tokens、31.66 秒。改用视口内的坐标重新测试，核对滚动位置后再参与对比。
+- [原始计数和任务说明](docs/benchmarks/reddit-2026-12-31.json)取自 Codex 整轮累计的 `turn_token_usage` 和 `task_complete.duration_ms`。总量包含缓存和未缓存输入、工具调用与返回、系统记录的推理和最终回答。计时包含等待工具的时间，不含环境准备。本次全部实时运行，与下方早期的工具返回内容统计、回放和双工具实测分开记录。
 
 </details>
 

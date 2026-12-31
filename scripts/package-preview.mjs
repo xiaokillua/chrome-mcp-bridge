@@ -16,7 +16,7 @@ const bundle = join(staging, 'cli.js');
 const documentation = [
   'README.md', 'README.zh-CN.md', 'LICENSE',
   'docs/INSTALL.md', 'docs/INSTALL.zh-CN.md', 'docs/images/pair-chrome.png', 'docs/images/chrome-mcp-bridge.gif', 'docs/TOKEN-USE.md',
-  'apps/gateway/README.md',
+  'apps/gateway/README.md', 'docs/benchmarks/reddit-2026-12-31.json',
 ];
 
 await mkdir(release, { recursive: true });

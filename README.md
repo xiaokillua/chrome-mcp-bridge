@@ -24,9 +24,13 @@ Look for **Example Domain**. The bridge assigns new tabs to that session. For a 
 
 ## How many tokens did it use?
 
-In [one live Reddit comparison](#reddit-live-run-benchmark), the same model completed the task with **120,875 vs 353,330 total tokens** and took **25.94 vs 46.99 seconds**. That run used **65.8% fewer tokens** with the bridge. A [separate comparison](#reddit-token-comparison) measured **53.8% fewer tokens in tool responses alone**. Results vary with the page, cache and tool calls. These measurements predate v0.2.0.
+In the [December 31 live Reddit test](#live-reddit-test-in-chrome), Chrome MCP Bridge used **91,314 tokens in 18.23 s** and Computer Use used **132,337 in 31.22 s**. Both completed the task. Reddit challenged the Google Chrome DevTools MCP session, so we have no three-way ranking. The earlier [53.8% reduction](#reddit-token-comparison) covers tool responses alone.
 
 ## Connection and usage results
+
+### v0.2.1 patch checks
+
+The December 31 preview bundles `ws` 8.23.4. The candidate passed [CI](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/52971288394) and [installation checks on Windows 11 ARM64, Windows Server 2025 x64 and Ubuntu 24.04 x64](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/52971288411). On macOS ARM64, Chrome 159 paired and reconnected after restart. Codex found 18 tools and read **Example Domain**. A separate v0.2.0 to v0.2.1 upgrade preserved the pairing string and Codex settings.
 
 ### v0.2.0 installation checks
 
@@ -68,6 +72,28 @@ On December 2, 2026, three clean GitHub-hosted VMs installed the public v0.1.0 r
 | Ubuntu 24.04 (x64) | 158.0.8127.36 | Found 18 tools and read **Example Domain** in a new tab. |
 
 The automated run verified **Developer mode**, selected the extracted ZIP folder through Chrome's test API, paired through the extension popup, and wrote the generated settings to a fresh Codex CLI profile. Codex invoked the browser tools directly with zero model requests. The separate desktop check opened the native folder chooser on Windows 11 and Ubuntu. The hosted desktop automation stopped at folder confirmation. [Passing installation run](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46895066105) · [Native chooser check](https://github.com/xiaokillua/chrome-mcp-bridge/actions/runs/46893967041)
+
+</details>
+
+## Live Reddit test in Chrome
+
+On December 31, 2026, we asked `gpt-6.3-astra` at `medium` reasoning effort to read the Reddit homepage, scroll down 670 px and read [a discussion about learning Mandarin](https://www.reddit.com/r/ChineseLanguage/comments/1yaitsl/duolingo_to_learn_mandarin_as_a_cantonese_speaker/). The answer had to give the homepage title, a topic from the scrolled feed, a summary and two suggestions from comments in 100–180 Chinese characters. Each tool used a fresh Codex turn with live pages.
+
+| Tool | Outcome | Full-turn tokens | Cached input | Uncached input | Output | Time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Chrome MCP Bridge v0.1.0 | Completed | **91,314** | 83,261 | 7,678 | 375 | **18.23 s** |
+| Computer Use | Completed | **132,337** | 112,127 | 19,665 | 545 | **31.22 s** |
+| [Google Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) v1.17.0 | Blocked by Reddit | 80,956 | 78,477 | 2,134 | 345 | 16.52 s |
+
+**The bridge used 41,023 fewer tokens (31.0%) and finished 12.99 s sooner (41.6%)** in the two completed runs. Both went from 0 to 670 px, found a question about choosing a TOCFL exam level and reported speaking practice suggestions from the comments. Reddit required human verification on the homepage and blocked access to the discussion in the Google run. The model could read neither the feed nor the comments. Its numbers measure only the failed attempt.
+
+<details>
+<summary>How we measured the turns and handled retries</summary>
+
+- The bridge used the existing paired installation, and Computer Use used the same Chrome profile. Google used a separate temporary profile. Access, recommendations and cache hits can vary. This single comparison cannot predict costs or establish why Reddit blocked one session.
+- Each row took three model tool calls. A local adapter grouped live MCP actions into homepage, scroll and post observations. The bridge returned two viewport snapshots and a document snapshot. Google used `take_snapshot` after navigation and a scroll via `evaluate_script`. Computer Use ran through its native Chrome interface with an accessibility tree and selected text. The task was the same, and instructions varied by interface.
+- The first Computer Use attempt scrolled to 12,777 px. It took five calls, 204,647 tokens and 31.66 s. We repeated it with a viewport coordinate and verified the position before comparing results.
+- [Recorded counters and task](docs/benchmarks/reddit-2026-12-31.json) come from Codex's cumulative `turn_token_usage` and `task_complete.duration_ms`. Totals include cached and uncached input, tool exchanges, reported reasoning and the final answer. Timing includes tool waits and excludes setup. Every run was live. The earlier response-only, replay and two-tool results below are separate experiments.
 
 </details>
 

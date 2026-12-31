@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-31",
+  "model": "gpt-6.3-astra",
+  "reasoning_effort": "medium",
+  "live": true,
+  "task": {
+    "home": "https://www.reddit.com/",
+    "scroll_delta_px": 670,
+    "discussion": "https://www.reddit.com/r/ChineseLanguage/comments/1yaitsl/duolingo_to_learn_mandarin_as_a_cantonese_speaker/",
+    "answer": "100–180 Simplified Chinese characters covering the homepage title, one feed topic after scrolling, a summary of the post and two suggestions from comments."
+  },
+  "units": {
+    "total_tokens": "Codex turn_token_usage for the whole turn. Input includes cached input. Output includes any reasoning tokens reported by Codex.",
+    "duration_ms": "Codex task_complete.duration_ms, including tool waits and final answer. Setup was outside the model turn.",
+    "model_tool_calls": "Calls issued by the model. One adapter call can run several underlying browser tools."
+  },
+  "runs": [
+    {
+      "tool": "Computer Use",
+      "chrome_profile": "existing",
+      "status": "overscrolled",
+      "scroll_y_px": 12777,
+      "model_tool_calls": 5,
+      "duration_ms": 31658,
+      "input_tokens": 204012,
+      "cached_input_tokens": 176417,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 635,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 204647
+    },
+    {
+      "tool": "Google Chrome DevTools MCP 1.17.0",
+      "chrome_profile": "temporary",
+      "status": "blocked",
+      "scroll_y_px": 0,
+      "model_tool_calls": 3,
+      "duration_ms": 16515,
+      "input_tokens": 80611,
+      "cached_input_tokens": 78477,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 345,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 80956
+    },
+    {
+      "tool": "Chrome MCP Bridge 0.1.0",
+      "chrome_profile": "existing",
+      "status": "complete",
+      "scroll_y_px": 670,
+      "model_tool_calls": 3,
+      "duration_ms": 18233,
+      "input_tokens": 90939,
+      "cached_input_tokens": 83261,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 375,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 91314
+    },
+    {
+      "tool": "Computer Use",
+      "chrome_profile": "existing",
+      "status": "complete",
+      "scroll_y_px": 670,
+      "model_tool_calls": 3,
+      "duration_ms": 31224,
+      "input_tokens": 131792,
+      "cached_input_tokens": 112127,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 545,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 132337
+    }
+  ]
+}
